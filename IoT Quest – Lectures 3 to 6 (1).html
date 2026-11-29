@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IoT Quest – Lectures 3 to 6</title>
+<style>
+:root{--bg:#eef6f3;--card:#fff;--tx:#0e2a2f;--mut:#51707a;--bd:#cfe2dc;--ac:#e08a00;--ok:#14a36b;--bad:#d64545;--hd:#0e2a2f;--hdt:#eaf7f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1f24;--card:#12323a;--tx:#e8f5f0;--mut:#93b5b8;--bd:#24505a;--ac:#ffb830;--ok:#4ff0b0;--bad:#ff7b7b;--hd:#061418;--hdt:#e8f5f0}}
+:root[data-theme="dark"]{--bg:#0b1f24;--card:#12323a;--tx:#e8f5f0;--mut:#93b5b8;--bd:#24505a;--ac:#ffb830;--ok:#4ff0b0;--bad:#ff7b7b;--hd:#061418;--hdt:#e8f5f0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif;background-image:radial-gradient(var(--bd) 1px,transparent 1px);background-size:22px 22px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:10}
+.wrap{max-width:860px;margin:auto;padding:14px 16px 60px}
+.top{background:var(--hd);color:var(--hdt);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top h1{margin:0;font:800 26px/1.1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.5px}
+.top small{opacity:.75;display:block;font-weight:400;font-size:13px;margin-top:3px}
+.lv{margin-left:auto;min-width:150px}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .5s}
+button{font:inherit;cursor:pointer;color:inherit}
+.tb{background:none;border:1px solid rgba(255,255,255,.35);color:var(--hdt);border-radius:10px;padding:6px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+.tile{background:var(--card);border:2px solid var(--bd);border-top:8px solid var(--c);border-radius:18px;padding:16px;text-align:left;transition:transform .15s}
+.tile:hover{transform:translateY(-3px) rotate(-.4deg)}
+.tile b{font-size:19px;display:block}.tile .e{font-size:34px}
+.tile span{color:var(--mut);font-size:14px}
+.stars{letter-spacing:3px;color:var(--ac);font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.btn{background:var(--ac);color:#1a1200;border:0;border-radius:12px;padding:11px 18px;font-weight:700}
+.btn.g{background:var(--card);color:var(--tx);border:2px solid var(--bd)}
+.btn:disabled{opacity:.4;cursor:default}
+h2{margin:18px 0 6px;font:800 24px "Trebuchet MS",system-ui,sans-serif}
+.pill{display:inline-block;background:var(--c,var(--ac));color:#10130f;border-radius:20px;padding:2px 12px;font-weight:700;font-size:13px}
+.fc{perspective:1000px;height:280px;margin:14px 0;cursor:pointer}
+.fi{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fc.f .fi{transform:rotateY(180deg)}
+.fa,.fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px solid var(--c)}
+.fa{background:var(--card)}.fa .e{font-size:64px}.fa b{font-size:24px}
+.fb{background:var(--c);color:#0b1612;transform:rotateY(180deg);font-size:18px;font-weight:600}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:10px;height:10px;border-radius:9px;background:var(--bd)}.dots i.on{background:var(--c);width:26px;transition:width .3s}
+.q{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:18px}
+.q h3{margin:0 0 12px;font-size:20px}
+.o{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--bd);border-radius:12px;padding:11px 14px;margin:8px 0;transition:transform .12s}
+.o:hover:not(:disabled){transform:translateX(4px);border-color:var(--c)}
+.o.ok{background:var(--ok);color:#06150e;border-color:var(--ok);font-weight:700}
+.o.no{background:var(--bad);color:#fff;border-color:var(--bad);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.why{margin-top:10px;padding:10px 14px;border-left:5px solid var(--ok);background:var(--bg);border-radius:8px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:16px;margin:14px 0}
+input[type=range]{width:100%;accent-color:var(--ac)}
+svg{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left}th{background:var(--bg)}li{margin:5px 0}
+.m{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.m div{height:12px;border-radius:8px;background:var(--bd);overflow:hidden}.m div i{display:block;height:100%;background:var(--c,var(--ac));transition:width .3s}
+.pop{position:fixed;font-size:28px;pointer-events:none;animation:up 1s forwards;z-index:20}
+@keyframes up{to{transform:translateY(-120px) rotate(30deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const L=[
+{t:"Wired & Wireless Protocols",e:"📡",c:"#4aa3ff",
+cards:[
+["🧱","Protocol layers","I²C and MQTT are not rivals. I²C moves bits between chips (link layer). MQTT carries meaning (application layer). Only compare protocols at the same layer."],
+["🔌","I²C","2 wires: SDA (data) and SCL (clock). Each device has a 7-bit address. Needs pull-up resistors (about 4.7 kΩ). Speed: 100–400 kHz. Use it when pins are few."],
+["⚖️","I²C vs SPI vs UART","I²C: 2 wires, many devices. SPI: fastest (MHz), one chip-select pin per device. UART: only 2 devices, no clock."],
+["🔵","Bluetooth LE","Short, rare messages. A peripheral advertises, a central connects. Data = services → characteristics (UUID). Best use: send Wi-Fi credentials from a phone (provisioning)."],
+["📶","Wi-Fi on ESP32","2.4 GHz, 30–50 m indoors, 120–260 mA while sending. Steps: scan → authenticate → associate → DHCP address. The only one that carries IP directly."],
+["🛰️","LoRa","Chirp spread spectrum. Higher SF (7–12) = farther, but slower and longer airtime. 0.3–27 kbps. Philippines: AS923, 920–925 MHz. Send small payloads."],
+["🌐","LoRa vs LoRaWAN","LoRa = the radio (physical layer). LoRaWAN = the network on top: gateway + network server + application server. Two modules are enough for point-to-point LoRa."]],
+q:[["A soil sensor is 2 km away, runs on a battery, and sends 4 times a day. Best protocol?",["I²C","Bluetooth LE","Wi-Fi","LoRa"],3,"Far distance + battery + tiny data = LoRa."],
+["A bus scan finds no I²C device at all. Most likely cause?",["Missing pull-up resistors","Wrong Wi-Fi password","SF too high","UART baud mismatch"],0,"Without pull-ups the bus never returns to idle. The scan finds nothing."],
+["Which one carries IP directly?",["I²C","Bluetooth LE","Wi-Fi","LoRa"],2,"Only Wi-Fi carries the IP stack natively."],
+["What does a higher spreading factor do?",["Shorter range, faster","Longer range, slower, longer airtime","Same range, less power","Nothing"],1,"Range is bought with time, and time is bought with battery."],
+["Wi-Fi says “connected” but the server is unreachable. Which stage failed?",["Scan","Authentication","Address / DNS (DHCP)","Antenna"],2,"Association worked. Test the IP address and DNS separately."]]},
+{t:"System Development & Database",e:"🔥",c:"#ff8a4a",
+cards:[
+["🔗","5-stage data path","Device → Transport → Backend → Storage → Client. A blank dashboard failed at exactly one stage. Debug in order."],
+["🖥️","Pick a client","Web = default (one codebase, anywhere). Desktop = serial/USB bench tools. Mobile = Bluetooth, provisioning, push alerts. Build ONE well."],
+["📤","Design the interface","4 decisions: who starts (push, for battery nodes), payload shape (flat JSON, stable names), how often, and what happens on failure."],
+["🧭","REST + codes","GET = read. POST = create. PUT/PATCH = update. DELETE = remove. 401/403 = credentials. 404 = wrong path. 5xx = server fault."],
+["🔥","Firebase databases","Realtime DB: one JSON tree, fast live state. Firestore: documents, real queries, history. Good split: current state in RTDB, history in Firestore."],
+["🗂️","Structure telemetry","devices/{id}/current (overwritten) and devices/{id}/readings/{timestamp} (append only). Keep it flat. Store units once. Plan retention."],
+["🔒","Rules & auth","Rules run on the server. A device writes only its own branch. Never put an admin key in firmware. An open database is the #1 student mistake."]],
+q:[["Best default client for a project dashboard?",["Mobile app","Desktop app","Web app","Smartwatch"],2,"Web: lowest cost, one codebase, works anywhere."],
+["You get HTTP 403. What does it mean?",["Wrong path","Credentials / permission problem","Server crashed","All good"],1,"401 and 403 point to credentials. 404 is the path. 5xx is the server."],
+["Why separate current state from history?",["It looks nicer","The live view does not read the whole archive","JSON needs it","Saves Wi-Fi"],1,"Nesting history under current state drags the archive with every read."],
+["Which credential belongs in device firmware?",["Admin key","A scoped per-device credential","Your email password","Nothing at all"],1,"Anyone holding the board holds the key. Scope it."],
+["A battery node should…",["Wait for requests","Push data on a schedule, then sleep","Stay awake always","Reboot often"],1,"Push lets the node sleep between sends."]]},
+{t:"Data Viz & Server Deployment",e:"📊",c:"#4ff0b0",
+cards:[
+["🎯","Telemetry → action","Raw → cleaned → visualised → interpreted → acted upon. If a dashboard changes no decision, it failed. Design backwards from the decision."],
+["📊","The question picks the chart","Over time → line. Distribution → histogram. Two things together → scatter. Compare groups → bar. Where → map. Value now → tile."],
+["🧊","Stuck sensor","A line chart can look like a calm night. A histogram shows one impossible tall bar (204 identical readings). Plot both."],
+["📐","Honest charts","Start the axis at zero (or say so). Never connect across a data gap. Downsample long ranges. Two series max per chart."],
+["🧮","Mean vs median","Mean > median = right skew from spikes. Quote the median for “typical” and P95 for “how bad it gets”. Check the count n first."],
+["🕵️","3 anomaly detectors","Fixed threshold (humidity 140 % is a fault). Rolling z-score (30 °C at 3 AM). Rate of change (a 9 °C jump). Run the cheapest first."],
+["🔔","Hysteresis alerts","Trigger at 1,000 ppm, release at 900. 25 alerts become 1. A good alert has: what, value + threshold, severity, link, owner."],
+["🏠","Hosting & field install","On-campus: free, private. Cloud: reachable anywhere, recurring cost. A field node needs a power plan, enclosure, update path, and a named maintenance owner."]],
+q:[["Which chart best reveals a stuck sensor?",["Line chart","Histogram","Gauge","Map"],1,"One impossible tall bar = many identical readings."],
+["Mean 22.8, median 19.9. What does that tell you?",["Left skew","Right skew from spikes","Perfect bell curve","Sensor is stuck"],1,"Mean above median means spikes pull it to the right."],
+["CO₂ hovers around 1,000 ppm and spams alerts. Fix?",["Hysteresis: trigger 1,000, release 900","Lower the threshold","Ignore alerts","Send faster"],0,"A dead band wider than the noise gives one alert, one clear."],
+["Which detector catches an 85 °C error code?",["Fixed threshold","Rolling z-score","Mean","Scatter plot"],0,"85 °C is outside a plausible range. Thresholds catch that."],
+["Week-18 project, no remote access needed. Host where?",["Cloud","On-campus","Both","Phone"],1,"No recurring cost, no account that can lapse."],
+["What do student projects omit most often?",["Enclosure","Named maintenance owner","Antenna","Battery"],1,"Unowned deployments quietly stop reporting."]]},
+{t:"Embedded Deployment: AI, Security, LoRaWAN",e:"🛡️",c:"#c58bff",
+cards:[
+["⚖️","Edge vs cloud","Edge: milliseconds, raw data stays local, works offline, small models only. Cloud: huge compute, easy retrain, but latency and privacy risk. Usual answer: both."],
+["🧠","Data → on-device AI","Collect → Train → Convert (quantise) → Deploy → Infer. Train on data from the deployment hardware, or the model fails on the bench."],
+["📦","Fit a model on an MCU","Quantisation (8-bit ≈ ¼ size), small architecture, latency budget, RAM ceiling. Realistic: keyword, gesture, vibration. Full image recognition needs a single-board computer."],
+["🎯","Attack surface","Physical device, firmware, network, cloud/API, client apps, supply chain, people. Attackers pick the cheapest layer. Mirai used default passwords."],
+["🛡️","5 security controls","Encrypt in transit (TLS/DTLS). Unique identity per device. Verify firmware (secure boot). Update path from day one. Collect only what you need."],
+["🇵🇭","Privacy in the Philippines","Data Privacy Act of 2012 (RA 10173), run by the National Privacy Commission. Give notice and get consent, minimise, keep briefly. Count people instead of recording video."],
+["🌍","Ethics & society","Ask: do people know? Can they opt out? Who is harmed if it is wrong? Society: e-waste, digital divide, standards. Plan end of life."],
+["🛰️","LoRaWAN chain","End device → Gateway → Network server (removes duplicates, security) → Application server (decodes) → Application. Default: Class A + OTAA + AS923."]],
+q:[["Which task fits a microcontroller?",["Full image recognition","Keyword spotting","Training a large model","4K video"],1,"Keyword, gesture, and vibration tasks fit. Images need a single-board computer."],
+["Most common reason an edge model fails on the bench?",["Too much RAM","Trained on different sensor, mounting, or lighting","Wrong colour","Battery"],1,"Train on data from the deployment hardware itself."],
+["Which LoRaWAN part removes duplicate packets?",["Gateway","Network server","Application server","End device"],1,"Every gateway forwards a copy. The network server discards the duplicates."],
+["Default setup for a campus sensor?",["Class C + ABP","Class A + OTAA","Class B + ABP","Class A + ABP"],1,"Class A is the most power-efficient. OTAA is more secure."],
+["Which law covers personal data in the Philippines?",["RA 10173","RA 1234","GDPR","HIPAA"],0,"Data Privacy Act of 2012, administered by the National Privacy Commission."],
+["Why is one shared key across all devices bad?",["It is slow","One extracted key compromises the whole fleet","It costs more","It is not encrypted"],1,"Unique keys let you revoke one device at a time."]]},
+{t:"Understanding the ESP32",e:"🔧",c:"#ff6b9d",
+cards:[
+["🧠","What is an ESP32?","A tiny computer on one chip. Dual-core CPU (up to 240 MHz), about 520 KB RAM, a flash chip for your program, and Wi-Fi + Bluetooth built in. Cheap and popular for IoT."],
+["⚡","3.3 V logic","ESP32 pins work at 3.3 V and are NOT 5 V tolerant. A 5 V signal can damage the pin. Use a level translator (or a voltage divider) for 5 V parts."],
+["📍","GPIO pins","About 34 GPIO pins. Avoid 6–11 (wired to the flash chip). Pins 34–39 are input only. Pins 0, 2, 5, 12, 15 are strapping pins: their level at boot changes startup. Default I²C: SDA 21, SCL 22."],
+["🌡️","Reading sensors","Digital sensors (like a DHT) use one data pin. I²C sensors use SDA + SCL. Analog sensors (like soil moisture) use the ADC: 12-bit, values 0–4095. With Wi-Fi on, use ADC1 pins (32–39). ADC2 does not work then."],
+["📶","Wi-Fi modes","Station = joins your network. Access point = makes its own network (good for a setup page). Both can run together. Sending uses 120–260 mA. Don’t hard-code credentials, and handle reconnects instead of rebooting."],
+["🌐","ESP32 as a web server","It can serve a small page from flash on the local network. Good for setup and diagnostics. For daily monitoring, push data to the cloud. Real systems use both."],
+["🔋","Power & deep sleep","Wi-Fi sending is the big power cost. In deep sleep the chip uses only microamps. Pattern for battery nodes: wake → read → send → sleep."],
+["🔐","Security & updates","Hardware crypto makes TLS practical on the ESP32. Use secure boot, a scoped device credential (never an admin key), and an OTA update path so you don’t need the board back."],
+["📤","The logger path","Read sensor → build JSON (device id, timestamp, values) → send over Wi-Fi → Firebase (current + history) → web dashboard. Send about once a minute, not every second."]],
+q:[["Can you wire a 5 V sensor output straight to an ESP32 pin?",["Yes, always","No. Pins are 3.3 V. Use a level translator","Only on GPIO 21","Only when Wi-Fi is off"],1,"ESP32 pins are not 5 V tolerant."],
+["analogRead on a moisture sensor gives garbage while Wi-Fi is on. Likely cause?",["Broken sensor","The pin is on ADC2. Move it to ADC1 (GPIO 32–39)","Wrong Wi-Fi password","Missing I²C pull-ups"],1,"ADC2 is shared with the Wi-Fi radio."],
+["Which GPIOs are wired to the flash chip?",["0–5","6–11","21–22","32–39"],1,"Do not use GPIO 6–11."],
+["GPIO 34–39 are…",["Output only","Input only","Faster than others","Broken"],1,"They are input only and have no internal pull-up or pull-down."],
+["Default I²C pins on the ESP32?",["SDA 21 / SCL 22","SDA 1 / SCL 3","SDA 34 / SCL 35","SDA 6 / SCL 7"],0,"SDA = 21, SCL = 22 in the Arduino core."],
+["Which Wi-Fi mode makes the ESP32 create its own network for setup?",["Station","Access point","Sleep","BLE"],1,"Station joins a network. Access point serves one."],
+["Best way to save battery on a node that reports every 10 minutes?",["Keep Wi-Fi on","Deep sleep between sends","Send every second","Remove the sensors"],1,"Wake, read, send, sleep."]]}];
+const $=s=>document.querySelector(s),sh=a=>[...a].sort(()=>Math.random()-.5);
+let S={v:"home",li:0,ci:0,f:0,qi:0,sc:0,st:0,pool:[],sel:null,xp:0,best:{}};
+try{S.xp=+localStorage.getItem("iq_xp")||0;S.best=JSON.parse(localStorage.getItem("iq_b")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("iq_xp",S.xp);localStorage.setItem("iq_b",JSON.stringify(S.best))}catch(e){}};
+const go=(v,li=S.li)=>{S.v=v;S.li=li;S.ci=0;S.f=0;S.qi=0;S.sc=0;S.st=0;S.sel=null;R();scrollTo(0,0)};
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+const rank=["Rookie","Wire Wizard","Packet Hunter","Node Master","IoT Legend"];
+function hdr(){const lv=Math.floor(S.xp/100);return `<div class="top"><div><h1>⚡ IoT Quest</h1><small>Lectures 3–6 + ESP32 · Adamson CpE</small></div><div class="lv"><b>Level ${lv+1} · ${rank[Math.min(lv,4)]}</b><div class="bar"><i style="width:${S.xp%100}%"></i></div><small>${S.xp} XP</small></div><button class="tb" onclick="th()">🌗</button></div>`}
+function th(){const r=document.documentElement,d=matchMedia("(prefers-color-scheme:dark)").matches;const cur=r.dataset.theme||(d?"dark":"light");r.dataset.theme=cur=="dark"?"light":"dark"}
+function R(){const a=$("#app");a.innerHTML=hdr()+({home,study,quiz,labs,exam,sheet}[S.v])();if(S.v=="labs"){hy();sf();pn()}}
+function home(){return `<h2>Pick a lecture</h2><div class="grid">${L.map((l,i)=>`<button class="tile" style="--c:${l.c}" onclick="go('menu',${i})"><span class="e">${l.e}</span><b>${nm(i)}</b><span>${l.t}</span><div class="stars">${stars(S.best[i]||0)}</div></button>`).join("")}</div><div class="row"><button class="btn" onclick="startExam()">📝 Exam simulation (20 Q, 20 min)</button><button class="btn" onclick="boss()">🔥 Boss round</button><button class="btn g" onclick="go('sheet')">📋 Cheat sheet</button><button class="btn g" onclick="go('labs')">🧪 Labs</button></div><p style="color:var(--mut)">Path: read the cards → pass the quiz → earn stars and XP. 3 stars = no mistakes.</p>`}
+function menu(){}
+function study(){const l=L[S.li],c=l.cards[S.ci];return `<div style="--c:${l.c}"><h2>${l.e} ${l.t}</h2><span class="pill">Card ${S.ci+1} / ${l.cards.length}</span><div class="fc ${S.f?"f":""}" onclick="S.f^=1;R()"><div class="fi"><div class="fa"><span class="e">${c[0]}</span><b>${c[1]}</b><small style="color:var(--mut)">tap to flip</small></div><div class="fb">${c[2]}</div></div></div><div class="dots">${l.cards.map((_,i)=>`<i class="${i==S.ci?"on":""}"></i>`).join("")}</div><div class="row" style="justify-content:center"><button class="btn g" ${S.ci?"":"disabled"} onclick="S.ci--;S.f=0;R()">◀ Back</button>${S.ci<l.cards.length-1?`<button class="btn" onclick="S.ci++;S.f=0;R()">Next ▶</button>`:`<button class="btn" onclick="startQ(${S.li})">Start quiz 🎮</button>`}<button class="btn g" onclick="go('home')">Home</button></div></div>`}
+function startQ(i){S.li=i;S.v="quiz";S.pool=sh(L[i].q).map(q=>q);S.qi=0;S.sc=0;S.st=0;S.sel=null;R()}
+function boss(){S.li=-1;S.v="quiz";S.pool=sh(L.flatMap(l=>l.q)).slice(0,10);S.qi=0;S.sc=0;S.st=0;S.sel=null;R()}
+function quiz(){const c=S.li<0?"#ffb830":L[S.li].c,n=S.pool.length;
+if(S.qi>=n){const ok=S.sc,s=ok==n?3:ok>=n-1?2:ok>=n/2?1:0;if(S.li>=0)S.best[S.li]=Math.max(S.best[S.li]||0,s);S.xp+=s*10;save();return `<div class="card" style="text-align:center"><div style="font-size:60px">${s==3?"🏆":s?"🎉":"💪"}</div><h2>${ok} / ${n} correct</h2><div class="stars" style="font-size:36px">${stars(s)}</div><p>${s==3?"Perfect run!":"Read the cards again, then retry."}</p><div class="row" style="justify-content:center"><button class="btn" onclick="${S.li<0?"boss()":"startQ("+S.li+")"}">Try again</button>${S.li>=0?`<button class="btn g" onclick="go('study',${S.li})">Review cards</button>`:""}<button class="btn g" onclick="go('home')">Home</button></div></div>`}
+const q=S.pool[S.qi],d=S.sel!==null;
+return `<div style="--c:${c}"><h2>${S.li<0?"🔥 Boss round":L[S.li].e+" Quiz"}</h2><span class="pill">Q ${S.qi+1} / ${n}</span> <span class="pill" style="background:var(--ac)">🔥 streak ${S.st}</span><div class="q" style="margin-top:12px"><h3>${q[0]}</h3>${q[1].map((o,i)=>`<button class="o ${d?(i==q[2]?"ok":i==S.sel?"no":""):""}" ${d?"disabled":""} onclick="ans(${i},event)">${o}</button>`).join("")}${d?`<div class="why"><b>${S.sel==q[2]?"✅ Correct!":"❌ Not quite."}</b> ${q[3]}</div><div class="row"><button class="btn" onclick="S.qi++;S.sel=null;R()">${S.qi==n-1?"See result":"Next ▶"}</button></div>`:""}</div></div>`}
+function ans(i,e){const q=S.pool[S.qi];S.sel=i;if(i==q[2]){S.sc++;S.st++;S.xp+=5+Math.min(S.st,5);save();pop(e,["⭐","⚡","✨","🎯"][S.st%4])}else S.st=0;R()}
+function pop(e,t){const p=document.createElement("div");p.className="pop";p.textContent=t;p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}
+const _h=home;home=function(){return _h()};
+function menuView(){const l=L[S.li];return `<div style="--c:${l.c}"><h2>${l.e} ${nm(S.li)}: ${l.t}</h2><div class="row"><button class="btn" onclick="go('study',${S.li})">📖 Study cards</button><button class="btn" onclick="startQ(${S.li})">🎮 Quiz</button><button class="btn g" onclick="go('home')">Back</button></div><div class="card">${l.cards.map(c=>`<div>${c[0]} <b>${c[1]}</b></div>`).join("")}</div></div>`}
+const _R=R;R=function(){if(S.v=="menu"){$("#app").innerHTML=hdr()+menuView();return}_R();if(S.v=="exam")tick()};
+/* labs */
+const sig=Array.from({length:100},(_,i)=>{const n=(Math.sin(i*12.9898)*43758.5453%1+1)%1-.5;return 700+345*Math.sin(Math.PI*i/99)+n*70});
+function labs(){return `<h2>🧪 Labs</h2><div class="card" style="--c:#4ff0b0"><b>🔔 Hysteresis lab</b><p style="margin:4px 0;color:var(--mut)">Trigger is fixed at 1,000 ppm. Drag the release point down and watch the alerts drop.</p><svg id="hs" viewBox="0 0 300 110"></svg><label>Release point: <b id="hv"></b> ppm</label><input id="hr" type="range" min="800" max="1000" step="10" value="1000" oninput="hy()"><h2 id="hn" style="margin:6px 0"></h2></div><div class="card" style="--c:#4aa3ff"><b>🛰️ LoRa spreading-factor lab</b><p style="margin:4px 0;color:var(--mut)">Values are approximate (20-byte payload, 125 kHz).</p><label>Spreading factor: <b id="sv"></b></label><input id="sr" type="range" min="7" max="12" value="7" oninput="sf()"><div id="sm"></div></div><div class="card" style="--c:#ff6b9d"><b>🔧 ESP32 pin checker</b><p style="margin:4px 0;color:var(--mut)">Slide to a GPIO number. See if it is safe to use.</p><input id="pr" type="range" min="0" max="39" value="21" oninput="pn()"><div id="pv"></div></div><button class="btn g" onclick="go('home')">Home</button>`}
+function hy(){const rel=+$("#hr").value,T=1000;let on=0,c=0,pts=[],mk="";sig.forEach((v,i)=>{if(!on&&v>=T){on=1;c++;mk+=`<circle cx="${i*3}" cy="${105-(v-600)/5.4}" r="4" fill="var(--bad)"/>`}else if(on&&v<rel)on=0;pts.push(`${i*3},${105-(v-600)/5.4}`)});const y=v=>105-(v-600)/5.4;
+$("#hs").innerHTML=`<rect x="0" y="${y(T)}" width="300" height="${y(rel)-y(T)}" fill="var(--ok)" opacity=".2"/><line x1="0" x2="300" y1="${y(T)}" y2="${y(T)}" stroke="var(--ac)" stroke-dasharray="4"/><line x1="0" x2="300" y1="${y(rel)}" y2="${y(rel)}" stroke="var(--ok)" stroke-dasharray="4"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--tx)" stroke-width="1.6"/>${mk}`;
+$("#hv").textContent=rel;$("#hn").textContent=c+(c==1?" alert 🎉":" alerts")+(c>3?" 😵 alarm fatigue":"")}
+function sf(){const s=+$("#sr").value,i=s-7,a=[56,103,185,330,740,1320][i],r=[5.5,3.1,1.8,1,.54,.29][i],k=[2,4,6,9,12,15][i];$("#sv").textContent="SF"+s;$("#sm").innerHTML=`<div class="m"><span>Range</span><div><i style="width:${k/15*100}%"></i></div><b>~${k} km</b></div><div class="m"><span>Speed</span><div><i style="width:${r/5.5*100}%;--c:var(--ok)"></i></div><b>${r} kbps</b></div><div class="m"><span>Airtime</span><div><i style="width:${a/1320*100}%;--c:var(--bad)"></i></div><b>${a} ms</b></div><p style="margin:4px 0">${s<9?"Fast and cheap, but shorter reach.":"Long reach, but long airtime = more battery and duty-cycle limits."}</p>`}
+const EX=[
+["A classroom monitor reports every 30 s. Campus Wi-Fi and mains power exist. Best choice?",["LoRa","Wi-Fi","I²C","UART"],1,"Infrastructure exists, power is available, and IP is needed.",0],
+["Four sensors and a display sit 10 cm from the MCU. Best choice?",["I²C","LoRa","Wi-Fi","Cellular"],0,"Wireless adds cost, power, and failure modes for no benefit.",0],
+["What does SDA carry?",["Clock","Data","Power","Chip select"],1,"SDA = data. SCL = clock.",0],
+["BLE data is organised as…",["Tables","Services and characteristics","Topics","Packets only"],1,"GATT: services contain characteristics, each with a UUID.",0],
+["Point-to-point LoRa needs…",["Gateway + 2 servers","Two modules","A SIM card","An access point"],1,"Only LoRaWAN needs a gateway, network server, and app server.",0],
+["Dashboard is blank. What is the first step?",["Rewrite the client","Check the 5 stages in order","Replace the ESP32","Change the database"],1,"It failed at exactly one stage: device, transport, backend, storage, or client.",1],
+["Which database suits history and compound queries?",["Realtime Database","Firestore","Neither","Both are the same"],1,"Firestore has compound queries and ordering.",1],
+["Test-mode rules mean…",["Safe for production","Anyone can read and write","Only devices can write","Read-only"],1,"Never leave the database open.",1],
+["A line chart axis starts at 30, not 0. Problem?",["None","It exaggerates a small change unless stated","Too many points","Wrong colour"],1,"State any non-zero baseline plainly.",2],
+["Which statistic answers “how bad does it usually get?”",["Mean","95th percentile","Minimum","Count"],1,"Report median for typical, P95 for the bad end.",2],
+["The gateway was offline for 4 hours. On the line chart you…",["Connect the line","Leave a visible gap and label why","Fill with zeros","Delete the axis"],1,"A line across a gap invents readings.",2],
+["A model needs 400 ms but the sensor samples every 100 ms. Verdict?",["Fine","Fails the latency budget","Needs more colour","Switch to LoRa"],1,"Inference must fit inside the sampling interval.",3],
+["Which control stops modified firmware from running?",["TLS","Secure boot","OTAA","Hysteresis"],1,"Secure boot checks a signature at startup.",3],
+["Class A devices…",["Listen all the time","Uplink first, then two short receive windows","Need mains power","Use ABP only"],1,"Class A is the most power-efficient default.",3]];
+const nm=i=>i<4?"Lecture "+(i+3):"Bonus";
+function pn(){const n=+$("#pr").value;let c="var(--ok)",t="Good general-purpose pin",x=[];
+if([20,24,28,29,30,31].includes(n)){c="var(--bad)";t="Not available on most boards"}
+else if(n>=6&&n<=11){c="var(--bad)";t="Avoid: wired to the flash chip"}
+else if(n==1||n==3){c="var(--ac)";t="UART0 (USB serial). Avoid it."}
+else if([0,2,5,12,15].includes(n)){c="var(--ac)";t="Strapping pin: its level at boot changes startup"}
+else if(n>=34){c="var(--ac)";t="Input only. No internal pull-up or pull-down"}
+if(n==21)x.push("Default I²C SDA");if(n==22)x.push("Default I²C SCL");
+if([5,18,19,23].includes(n))x.push("Default SPI: 18 SCK, 19 MISO, 23 MOSI, 5 CS");
+if(n>=32&&n<=39)x.push("ADC1: analogRead works with Wi-Fi on");
+if([0,2,4,12,13,14,15,25,26,27].includes(n))x.push("ADC2: analogRead does NOT work while Wi-Fi is on");
+if(n==37||n==38)x.push("Often not broken out on dev boards");
+$("#pv").innerHTML=`<div style="font:800 40px 'Trebuchet MS',system-ui,sans-serif;color:${c}">GPIO ${n}</div><b>${t}</b><ul>${x.map(s=>"<li>"+s+"</li>").join("")}</ul>`}
+const ALLQ=L.flatMap((l,i)=>l.q.map(q=>[q[0],q[1],q[2],q[3],i])).concat(EX);
+let TI;
+function tick(){const el=$("#tm");if(!el||S.v!="exam"){clearInterval(TI);return}const r=Math.max(0,1200-Math.floor((Date.now()-S.t0)/1000));el.textContent="⏱ "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0");if(!r){S.qi=S.pool.length;R()}}
+function startExam(){S.v="exam";S.pool=sh(ALLQ).slice(0,20);S.A=[];S.qi=0;S.sel=null;S.done=0;S.t0=Date.now();clearInterval(TI);TI=setInterval(tick,1000);R();scrollTo(0,0)}
+function exam(){const n=S.pool.length;if(S.qi>=n)return examResult();const q=S.pool[S.qi];
+return `<div style="--c:#ffb830"><h2>📝 Exam simulation</h2><span class="pill">Q ${S.qi+1} / ${n}</span> <span class="pill" id="tm" style="background:var(--card);color:var(--tx)"></span><p style="color:var(--mut);margin:6px 0">No feedback until the end, like the real exam.</p><div class="q"><h3>${q[0]}</h3>${q[1].map((o,i)=>`<button class="o" style="${S.sel===i?"border-color:var(--ac);background:var(--card);font-weight:700":""}" onclick="S.sel=${i};R()">${o}</button>`).join("")}<div class="row"><button class="btn" ${S.sel===null?"disabled":""} onclick="S.A[S.qi]=S.sel;S.qi++;S.sel=null;R()">${S.qi==n-1?"Finish":"Next ▶"}</button></div></div></div>`}
+function examResult(){clearInterval(TI);const n=S.pool.length,wr=[],by=L.map(()=>[0,0]);S.pool.forEach((q,i)=>{by[q[4]][1]++;if(S.A[i]===q[2])by[q[4]][0]++;else wr.push([q,S.A[i]])});const sc=n-wr.length,p=Math.round(sc/n*100);if(!S.done){S.done=1;S.xp+=sc*3;save()}
+const w=by.map((b,i)=>[b[1]?b[0]/b[1]:2,i]).sort((a,b)=>a[0]-b[0])[0][1];
+return `<div class="card" style="text-align:center"><div style="font-size:60px">${p>=85?"🏆":p>=60?"👍":"💪"}</div><h2>${sc} / ${n} (${p}%)</h2></div><div class="card"><b>Score by lecture</b>${by.map((b,i)=>b[1]?`<div class="m" style="--c:${L[i].c}"><span>${nm(i)}</span><div><i style="width:${b[0]/b[1]*100}%"></i></div><b>${b[0]}/${b[1]}</b></div>`:"").join("")}<p>Weakest topic: <b>${L[w].t}</b></p><button class="btn" onclick="go('study',${w})">Study it now</button></div>${wr.length?"<h2>Review your mistakes</h2>"+wr.map(([q,a])=>`<div class="q" style="margin:10px 0"><b>${q[0]}</b><p>Your answer: ${a==null?"(none)":q[1][a]}<br>✅ ${q[1][q[2]]}</p><div class="why">${q[3]}</div></div>`).join(""):"<p>Perfect score! 🎉</p>"}<div class="row"><button class="btn" onclick="startExam()">New exam</button><button class="btn g" onclick="go('home')">Home</button></div>`}
+function sheet(){return `<h2>📋 Cheat sheet</h2><div class="card" style="overflow-x:auto"><table><tr><th></th><th>I²C</th><th>BLE</th><th>Wi-Fi</th><th>LoRa</th></tr><tr><td>Range</td><td>cm</td><td>10–30 m</td><td>30–50 m</td><td>2–15 km</td></tr><tr><td>Rate</td><td>100–400 kHz</td><td>~1 Mbps</td><td>tens of Mbps</td><td>0.3–27 kbps</td></tr><tr><td>Power</td><td>tiny</td><td>low</td><td>high</td><td>low, long airtime</td></tr><tr><td>Internet</td><td>no</td><td>via phone</td><td>direct (IP)</td><td>via gateway</td></tr></table></div><div class="card"><b>Remember these</b><ul><li>I²C: SDA + SCL, 7-bit address, pull-ups 4.7 kΩ.</li><li>BLE = provisioning. Wi-Fi: scan → auth → associate → DHCP.</li><li>LoRa: higher SF = farther, slower. PH plan: AS923, 920–925 MHz.</li><li>Data path: device → transport → backend → storage → client.</li><li>403/401 credentials · 404 path · 5xx server.</li><li>Firebase: current state in RTDB, history in Firestore. Flat structure.</li><li>Chart: time → line, spread → histogram, relation → scatter, groups → bar.</li><li>Median = typical, P95 = worst usual. Mean far from median = skew.</li><li>Hysteresis: trigger 1,000, release 900.</li><li>Edge AI: quantise, fit RAM and latency. Train on deployment hardware.</li><li>5 controls: encrypt, unique ID, secure boot, updates, collect less.</li><li>RA 10173 (Data Privacy Act 2012). LoRaWAN: Class A + OTAA + AS923.</li><li>ESP32: 3.3 V pins (not 5 V tolerant). Avoid GPIO 6–11. 34–39 input only. I²C = 21/22.</li><li>ESP32 + Wi-Fi: read analog on ADC1 (32–39), not ADC2. Deep sleep saves battery.</li></ul></div><button class="btn g" onclick="go('home')">Home</button>`}
+R();
+</script></body></html>
