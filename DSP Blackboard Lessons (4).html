@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DSP Blackboard Lessons</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--board:#24443a;--frame:#8a6a45;--ink:#f3f1e7;--dim:#b9c9bf;--y:#ffd966;--b:#8fd3ff;--p:#ff9fb5;--g:#a8e6a1;--bad:#ff8a7a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--board:#17302a;--frame:#5b452c}}
+:root[data-theme="dark"]{--board:#17302a;--frame:#5b452c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--frame);color:var(--ink);font:20px/1.5 'Patrick Hand','Comic Sans MS',cursive,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:14px}
+h1,h2{font-family:'Caveat','Comic Sans MS',cursive;margin:.2em 0;color:var(--y);line-height:1.1}
+h1{font-size:2.3rem}h2{font-size:2rem}
+.dim{color:var(--dim)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px}
+nav button{flex:none;font:inherit;color:var(--ink);background:transparent;border:2px solid var(--dim);border-radius:10px;padding:4px 12px;cursor:pointer}
+nav button.on{background:var(--y);color:#222;border-color:var(--y)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.board{background:var(--board);border:10px solid #5b452c;border-radius:6px;padding:18px;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+.eq{font-size:1.25rem;color:var(--b);text-align:center;margin:.6em 0;overflow-x:auto}
+.box{border:2px dashed var(--dim);border-radius:10px;padding:10px 12px;margin:12px 0;overflow-x:auto}
+.box svg{width:100%;min-width:300px;height:auto;display:block}
+svg text{fill:var(--ink);font:13px 'Patrick Hand',sans-serif;text-anchor:middle}
+input[type=range]{width:100%;accent-color:var(--y)}
+input[type=text]{font:inherit;width:9em;background:transparent;color:var(--ink);border:2px solid var(--dim);border-radius:8px;padding:2px 8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.tag{display:inline-block;padding:0 10px;border-radius:8px;color:#222;background:var(--g)}
+.tag.bad{background:var(--bad)}
+.k{color:var(--y)}.fl{font-size:.9rem;color:var(--dim);margin:0}
+summary{cursor:pointer;color:var(--p)}
+.board>h3{font:700 1.6rem 'Caveat','Comic Sans MS',cursive;color:var(--b);margin:1em 0 .2em}
+.tb{border-collapse:collapse;margin:8px auto}.tb td,.tb th{border:1px solid var(--dim);padding:2px 12px;text-align:center}.tb th{color:var(--y)}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.modes button{flex:1;min-width:140px;font:inherit;font-size:1.15rem;color:var(--ink);background:transparent;border:3px solid var(--dim);border-radius:12px;padding:6px 10px;cursor:pointer}.modes button.on{background:var(--b);color:#222;border-color:var(--b)}
+.wide input[type=text]{width:min(100%,22em)}
+.src{border:2px solid var(--b);border-radius:10px;padding:8px 14px;margin:14px 0}.src ul{margin:.3em 0;padding-left:1.1em}.src li{margin:.4em 0}.tg{display:inline-block;font-size:.8rem;border-radius:6px;padding:0 7px;margin-right:6px;color:#222}.tg.gv{background:var(--y)}.tg.rl{background:var(--b)}.tg.df{background:var(--p)}.tg.cp{background:var(--g)}
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:dd .8s ease forwards}.pop{animation:inn .5s ease}@keyframes dd{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.dr{animation:none;stroke-dasharray:none;stroke-dashoffset:0}.pop{animation:none}}
+.bxs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bx{min-width:62px;height:62px;border:3px solid var(--dim);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.5rem;line-height:1.1}.bx small{font-size:.8rem;color:var(--dim)}.bx.hl{border-color:var(--y);background:rgba(255,217,102,.18)}.bx.pk{border-color:var(--p);background:rgba(255,159,181,.18)}.bx.gr{border-color:var(--g)}.bx.bd{border-color:var(--bad)}.bx.q{border-style:dashed;color:var(--dim)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}.bar button{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--dim);border-radius:10px;padding:2px 12px;cursor:pointer}.bar button:hover{border-color:var(--y)}
+.stp .ln{font:17px/1.6 'Courier New',monospace;padding:4px 8px;border-left:4px solid transparent;opacity:.55;white-space:pre;overflow-x:auto}
+.stp .ln.new{opacity:1;border-left-color:var(--y);animation:inn .6s ease}
+.stp .ln i{font-style:normal;color:var(--y);background:rgba(255,217,102,.16);border-radius:4px;padding:0 3px}
+.stp .nt{color:var(--p);padding:0 0 6px 12px}
+@keyframes inn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.stp .ln.new{animation:none}}
+.hand{border:2px solid var(--y);border-radius:10px;padding:8px 14px;margin:14px 0}.hand h3{font:700 1.6rem 'Caveat','Comic Sans MS',cursive;color:var(--y);margin:.1em 0}.hand pre{font:15px/1.7 'Courier New',monospace;margin:.4em 0;white-space:pre;overflow-x:auto;color:var(--ink)}
+</style></head><body><div class="wrap">
+<h1>Digital Signal Processing: Blackboard Lessons</h1>
+<p class="dim">Three sections: 🧪 Labs to experiment, 📘 Procedure to learn the steps, ✅ Check to test your answers. New to this? Start with Procedure, then ★ Easy.</p>
+<div class="modes" id="modes" role="group" aria-label="Reviewer sections"></div>
+<nav id="nav" aria-label="Lessons"></nav>
+<main class="board" id="b"></main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const f2=v=>Number.isInteger(v)?v:(Math.abs(v)>=100?v.toFixed(0):v.toFixed(2));
+// stem plot: a = values (null = skip), o = {hl, c, h, o(offset of index labels), l}
+function S(a,o={}){const w=520,h=o.h||160,m=26,lo=Math.min(0,...a),hi=Math.max(0.001,...a),sc=(h-2*m-8)/(hi-lo),y0=m+hi*sc,dx=(w-2*m)/Math.max(a.length-1,1),off=o.o||0;
+let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${o.l||'stem plot'}"><line x1="${m-10}" x2="${w-m+10}" y1="${y0}" y2="${y0}" stroke="var(--dim)"/>`;
+a.forEach((v,i)=>{const x=m+i*dx;s+=`<text x="${x}" y="${h-4}" style="fill:var(--dim)">${i+off}</text>`;
+if(v==null)return;const y=y0-v*sc,c=o.hl&&o.hl.includes(i)?'var(--y)':(o.c||'var(--b)');
+s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y}" stroke="${c}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="${c}"/><text x="${x}" y="${v>=0?y-9:y+19}">${f2(v)}</text>`});
+return s+'</svg>'}
+const conv=(x,h)=>{const y=Array(x.length+h.length-1).fill(0);x.forEach((a,i)=>h.forEach((b,j)=>y[i+j]+=a*b));return y};
+const geo=(a,N,x=null)=>{let p=0;return Array.from({length:N},(_,n)=>p=a*p+(x?x[n]:(n==0?1:0)))};
+// animated step-by-step solver: steps = [[line, note], ...]; yellow chalk marks what just changed
+function stepper(id,steps){const el=$(id);let k=0,tm=null;el.className='box stp';
+el.innerHTML=`<div class="bar"><button data-a="p">▶ Play</button><button data-a="b">⏮ Back</button><button data-a="n">⏭ Next</button><button data-a="r">↺ Reset</button><span class="fl" id="${id}c"></span></div><div id="${id}l" aria-live="polite"></div>`;
+const draw=()=>{$(id+'l').innerHTML=k?steps.slice(0,k).map((s,i)=>`<div class="ln${i==k-1?' new':''}">${s[0]}</div>${i==k-1?`<div class="nt">${s[1]}</div>`:''}`).join(''):'<p class="fl">Press Play or Next to begin.</p>';$(id+'c').textContent=`Step ${k} of ${steps.length}`};
+const stop=()=>{clearInterval(tm);tm=null;el.querySelector('[data-a=p]').textContent='▶ Play'};
+const nx=()=>{if(k<steps.length){k++;draw()}if(k>=steps.length)stop()};
+el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+if(a=='p'){if(tm){stop();return}if(k>=steps.length)k=0;nx();if(k<steps.length){tm=setInterval(nx,2000);e.target.textContent='⏸ Pause'}}
+else{stop();if(a=='n')nx();if(a=='b'&&k>0){k--;draw()}if(a=='r'){k=0;draw()}}};draw()}
+const TG={g:['GIVEN','gv'],r:['RULE','rl'],d:['DEFAULT','df'],c:['COMPUTED','cp']};
+const SRC=(it,lg)=>`<div class='src'><p class='k'><b>🔎 Where do these numbers come from?</b></p>${lg?`<p class='fl'>${lg}</p>`:''}<ul>${it.map(([t,n,w])=>`<li><span class='tg ${TG[t][1]}'>${TG[t][0]}</span><b>${n}</b>: ${w}</li>`).join('')}</ul></div>`;
+const L=[];
+// ---------- Lesson 1
+L.push({h:`<h2>Lesson 1: A difference equation is a recipe</h2>
+<p>It tells us how to make today’s output <b>y[n]</b> from samples we already have. Here is the 3-sample moving average:</p>
+<p class="eq">y[n] = ( x[n] + x[n−1] + x[n−2] ) / 3</p>
+<p>Move the slider to pick time <b>n</b>. Yellow chalk marks the three inputs the recipe uses.</p>
+<div class="box"><label for="s1">n = <b id="n1"></b></label><input type="range" id="s1" min="0" max="4" value="2">
+<p class="fl">Input x[n]</p><div id="p1"></div><p id="t1" class="eq"></p><p class="fl">Output y[n] (built one sample at a time)</p><div id="q1"></div></div>
+<p><span class="k">b<sub>k</sub> (feedforward):</span> how much of each input to use.<br>
+<span class="k">a<sub>k</sub> (feedback):</span> how much of the old output to feed back.<br>
+<span class="k">No feedback</span> (all a<sub>k</sub> = 0) = nonrecursive, usually FIR. <span class="k">Feedback</span> = recursive, usually IIR.</p>
+${SRC([['g','x = [3, 6, 9, 12, 15]','the input list. The question gives it to you.'],['r','/ 3','the equation says divide by 3. We add 3 samples (x[n], x[n−1], x[n−2]), so dividing by 3 gives their average.'],['g','n = 2','we picked n = 2 as the example day. You can pick any n.'],['r','x[1] and x[0]','from the recipe: n−1 = 2−1 = 1 and n−2 = 2−2 = 0.'],['c','9, 6, 3','looked up from x: x[2] = 9, x[1] = 6, x[0] = 3.'],['c','18, then 6','9 + 6 + 3 = 18, then 18 / 3 = 6.'],['r','1/3 (the b numbers)','read from the recipe: each of the 3 inputs is multiplied by 1/3.']])}
+<p class="k"><b>▶ Watch y[2] solved, step by step</b></p><div id="st1"></div>
+<div class="hand"><h3>✏️ Solve it by hand</h3><pre>Given: x = [3, 6, 9, 12, 15]
+       y[n] = ( x[n] + x[n−1] + x[n−2] ) / 3
+Rule:  x at a negative time is 0.
+
+y[0] = (x[0] + x[−1] + x[−2]) / 3 = ( 3 + 0 + 0) / 3 =  3/3 = 1
+y[1] = (x[1] + x[0]  + x[−1]) / 3 = ( 6 + 3 + 0) / 3 =  9/3 = 3
+y[2] = (x[2] + x[1]  + x[0] ) / 3 = ( 9 + 6 + 3) / 3 = 18/3 = 6
+y[3] = (x[3] + x[2]  + x[1] ) / 3 = (12 + 9 + 6) / 3 = 27/3 = 9
+y[4] = (x[4] + x[3]  + x[2] ) / 3 = (15 + 12 + 9) / 3 = 36/3 = 12
+
+Answer: y = [1, 3, 6, 9, 12]
+
+Read the coefficients:
+y[n] = (1/3)x[n] + (1/3)x[n−1] + (1/3)x[n−2]
+b0 = b1 = b2 = 1/3, and all a_k = 0
+No feedback → nonrecursive (FIR)</pre></div>`,
+i(){stepper('st1',[['y[n] = ( x[n] + x[n−1] + x[n−2] ) / 3','The recipe.'],['y[<i>2</i>] = ( x[<i>2</i>] + x[<i>1</i>] + x[<i>0</i>] ) / 3','Pick n = 2. Replace n with 2 everywhere: 2−1 = 1 and 2−2 = 0.'],['y[2] = ( <i>9</i> + <i>6</i> + <i>3</i> ) / 3','Look up each number in x = [3, 6, 9, 12, 15].'],['y[2] = <i>18</i> / 3','Add the top first: 9 + 6 + 3 = 18.'],['<i>y[2] = 6</i>','Divide: 18 / 3 = 6. This is the final answer for n = 2.']]);const x=[3,6,9,12,15],y=n=>[0,1,2].reduce((s,k)=>s+(n-k>=0?x[n-k]:0),0)/3;
+const u=()=>{const n=+$('s1').value;$('n1').textContent=n;
+$('p1').innerHTML=S(x,{hl:[n,n-1,n-2],l:'input'});
+$('t1').textContent=`y[${n}] = (${[0,1,2].map(k=>n-k>=0?x[n-k]:'0').join(' + ')}) / 3 = ${f2(y(n))}`;
+$('q1').innerHTML=S(x.map((_,i)=>i<=n?y(i):null),{c:'var(--g)',l:'output'})};
+$('s1').oninput=u;u()}});
+// ---------- Lesson 2
+L.push({h:`<h2>Lesson 2: The impulse response h[n]</h2>
+<p>An <b>impulse</b> is one single tap: 1 at n = 0, and 0 everywhere else. The system’s answer to that one tap is <b>h[n]</b>. It is like knocking once on a drum and listening to the echo.</p>
+<p class="eq">δ[n] → [ system ] → h[n]</p>
+<div class="box"><p class="fl">FIR example: moving average (no feedback). The echo stops.</p><div id="p2a"></div></div>
+<div class="box"><p class="fl">IIR example: y[n] = a·y[n−1] + x[n] (feedback). Change a:</p>
+<label for="s2">a = <b id="n2"></b></label><input type="range" id="s2" min="-1.2" max="1.2" step="0.05" value="0.5"><div id="p2b"></div>
+<p id="t2" class="eq"></p></div>
+<p>Start from zero, then feed in the tap: h[0] = 1, h[1] = a·1, h[2] = a·a, so <b>h[n] = aⁿ</b>.<br>
+<span class="k">Easy test:</span> feedback means IIR. No feedback means FIR.</p>
+${SRC([['r','δ[n]','the tap. By definition it is 1 at n = 0 and 0 everywhere else.'],['d','y[−1] = 0','initial rest: before the tap the system is silent, so all old outputs are 0.'],['g','a','the feedback number written in the equation y[n] = a·y[n−1] + x[n].'],['c','h[0] = 1','a·0 + δ[0] = 0 + 1 = 1.'],['c','h[1] = a','a·h[0] + δ[1] = a·1 + 0 = a.'],['g','0.5','we chose a = 0.5 as the example, so h = 1, 0.5, 0.25, …'],['c','1/3, 1/3, 1/3 (FIR plot)','from the moving average recipe: the tap passes through each of its 3 terms once, times 1/3.']])}
+<p class="k"><b>▶ Watch h[n] built, step by step</b></p><div id="st2"></div>
+<div class="hand"><h3>✏️ Solve it by hand</h3><pre>IIR: y[n] = a·y[n−1] + x[n],  x[n] = δ[n],  start at rest: y[−1] = 0
+
+h[0] = a·y[−1] + δ[0] = a·0 + 1 = 1
+h[1] = a·h[0]  + δ[1] = a·1 + 0 = a
+h[2] = a·h[1]  + δ[2] = a·a + 0 = a²
+h[3] = a·h[2]  + δ[3] = a·a² + 0 = a³
+
+Pattern: h[n] = aⁿ · u[n]
+If a = 0.5:  h = 1, 0.5, 0.25, 0.125, …   (never exactly 0 → IIR)
+
+FIR: y[n] = ( x[n] + x[n−1] + x[n−2] ) / 3,  x[n] = δ[n]
+
+h[0] = (1 + 0 + 0)/3 = 1/3
+h[1] = (0 + 1 + 0)/3 = 1/3
+h[2] = (0 + 0 + 1)/3 = 1/3
+h[3] = (0 + 0 + 0)/3 = 0   ← and 0 for every n ≥ 3
+
+h = [1/3, 1/3, 1/3]  → finite → FIR</pre></div>`,
+i(){stepper('st2',[['y[n] = a·y[n−1] + x[n]','The feedback recipe.'],['h[n] = a·h[n−1] + <i>δ[n]</i>','Feed in one tap: x[n] = δ[n]. The output is now called h[n].'],['h[0] = a·<i>0</i> + <i>1</i> = 1','n = 0: nothing came before (0) and the tap is 1.'],['h[1] = a·<i>h[0]</i> + 0 = a·1 = a','n = 1: the tap is gone (0). Use the old output h[0] = 1.'],['h[2] = a·<i>h[1]</i> + 0 = a·a = a²','n = 2: use h[1] = a.'],['h[3] = a·<i>h[2]</i> = a·a² = a³','n = 3: use h[2] = a².'],['<i>h[n] = aⁿ</i>','Pattern found: each step multiplies by a.'],['a = 0.5  →  h = 1, 0.5, 0.25, 0.125, …','A real example. It never reaches exactly 0, so this is IIR.']]);$('p2a').innerHTML=S([1/3,1/3,1/3,0,0,0,0,0],{c:'var(--g)',l:'FIR impulse response'});
+const u=()=>{const a=+$('s2').value;$('n2').textContent=a.toFixed(2);
+$('p2b').innerHTML=S(geo(a,10),{c:'var(--p)',l:'IIR impulse response'});
+$('t2').textContent=`h[n] = ${a.toFixed(2)}ⁿ  →  1, ${f2(a)}, ${f2(a*a)}, ${f2(a**3)}, …`};
+$('s2').oninput=u;u()}});
+// ---------- Lesson 3
+L.push({h:`<h2>Lesson 3: Why h[n] describes the whole system</h2>
+<p>Take x = [1, 2, 3] and h = [1, 1].</p>
+<p><span class="k">Step 1.</span> Any signal is a pile of taps: x[0]=1 is a tap of size 1 at time 0, x[1]=2 is a tap of size 2 at time 1, and so on.<br>
+<span class="k">Step 2.</span> A tap at time k gives the same echo, shifted to start at k.<br>
+<span class="k">Step 3.</span> A bigger tap gives a bigger echo. Then we add all the echoes.</p>
+<div class="box"><label for="s3">Echoes added: <b id="n3"></b></label><input type="range" id="s3" min="0" max="3" value="1"><div id="p3"></div></div>
+<p class="eq">y[n] = Σ x[k]·h[n−k] = x[n] ∗ h[n]</p>
+<p>Knock once, record h[n], and you can predict the output for <b>any</b> input.</p>
+${SRC([['g','x = [1, 2, 3] and h = [1, 1]','chosen example lists. In a real problem the question gives them.'],['d','h[2] and beyond = 0','h has only 2 numbers, so everything after them is 0.'],['r','3 + 2 − 1 = 4','the length rule: length of x + length of h − 1.'],['r','h[n−k]','from the formula. Pair x[k] with the h position n−k. That position must be 0 or 1, because h has only 2 numbers.'],['c','y[1] = 1·1 + 2·1 = 3','x[0]·h[1] + x[1]·h[0]. We pair positions that add up to n = 1.']])}
+<p class="k"><b>▶ Watch the convolution solved, step by step</b></p><div id="st3"></div>
+<div class="hand"><h3>✏️ Solve it by hand</h3><pre>Formula: y[n] = Σ x[k]·h[n−k]
+Given:   x = [1, 2, 3],  h = [1, 1]  (h[2] and beyond = 0)
+Length:  3 + 2 − 1 = 4 outputs, n = 0, 1, 2, 3
+
+y[0] = x[0]·h[0]                     = 1·1         = 1
+y[1] = x[0]·h[1] + x[1]·h[0]         = 1·1 + 2·1   = 3
+y[2] = x[0]·h[2] + x[1]·h[1] + x[2]·h[0]
+     = 1·0 + 2·1 + 3·1               = 5
+y[3] = x[1]·h[2] + x[2]·h[1]         = 2·0 + 3·1   = 3
+
+Answer: y = [1, 3, 5, 3]
+
+Same answer as adding echoes:
+1·h → [1, 1, 0, 0]
+2·h → [0, 2, 2, 0]
+3·h → [0, 0, 3, 3]
+sum → [1, 3, 5, 3]</pre></div>`,
+i(){stepper('st3',[['y[n] = Σ x[k]·h[n−k]','The convolution formula.'],['x = [1, 2, 3],   h = [1, 1]','Our two lists. Any h beyond its list is 0.'],['y[<i>1</i>] = x[0]·h[<i>1</i>] + x[1]·h[<i>0</i>]','Pick n = 1. Pair x[k] with h[n−k]. The two positions always add up to 1.'],['y[1] = 1·<i>1</i> + 2·<i>1</i>','Look up the numbers: h[1] = 1 and h[0] = 1.'],['y[1] = 1 + 2 = <i>3</i>','Multiply, then add.'],['y[2] = x[1]·h[1] + x[2]·h[0] = 2·1 + 3·1 = <i>5</i>','Same idea for n = 2.'],['y[0] = x[0]·h[0] = <i>1</i>,    y[3] = x[2]·h[1] = <i>3</i>','The two ends have only one pair each.'],['<i>y = [1, 3, 5, 3]</i>','Final answer.']]);const x=[1,2,3],h=[1,1],N=4;const u=()=>{const s=+$('s3').value;$('n3').textContent=s;let t=Array(N).fill(0),H='';
+for(let k=0;k<s;k++){const e=Array(N).fill(0);h.forEach((v,j)=>e[k+j]=x[k]*v);t=t.map((v,i)=>v+e[i]);
+H+=`<p class="fl">Echo of x[${k}] = ${x[k]}  (${x[k]} × h, starting at n = ${k})</p>`+S(e,{h:100,c:'var(--p)',hl:[],l:'echo'})}
+$('p3').innerHTML=H+`<p class="fl">Sum of the echoes = y[n]${s==3?' = [1, 3, 5, 3]':''}</p>`+S(t,{c:'var(--g)',h:120,l:'sum'})};
+$('s3').oninput=u;u()}});
+// ---------- Lesson 4
+L.push({h:`<h2>Lesson 4: Combining systems, and causality</h2>
+<p>Type your own h₁ and h₂ (numbers with commas) and see the equivalent system.</p>
+<div class="box"><p>h₁ = <input type="text" id="i1" value="1, 1" aria-label="h1"> &nbsp; h₂ = <input type="text" id="i2" value="1, -1" aria-label="h2"></p>
+<div class="row"><div><p class="fl">Cascade (one after another): h₁ ∗ h₂</p><div id="c4"></div></div>
+<div><p class="fl">Parallel (side by side): h₁ + h₂</p><div id="d4"></div></div></div></div>
+<p><span class="k">Commutative:</span> x∗h = h∗x. <span class="k">Associative:</span> cascade becomes h₁∗h₂. <span class="k">Distributive:</span> parallel becomes h₁+h₂.</p>
+${SRC([['g','h₁ = [1, 1], h₂ = [1, −1]','example lists you can change in the boxes above.'],['c','cascade [1, 0, −1]','convolve: 1·1 = 1; then 1·(−1) + 1·1 = 0; then 1·(−1) = −1.'],['c','parallel [2, 0]','add sample by sample: 1 + 1 = 2 and 1 + (−1) = 0.'],['g','h = [1, 0.5, 0.25]','an example echo. Only its start position (the slider) changes.'],['r','n < 0','causal means the echo must not start before n = 0.']])}
+<h2>Causal or not?</h2>
+<p>A causal system cannot see the future: h[n] = 0 for n &lt; 0. Slide the echo earlier than n = 0.</p>
+<div class="box"><label for="s4">Echo starts at n = <b id="n4"></b></label><input type="range" id="s4" min="-2" max="2" value="0"><div id="p4"></div><p id="t4" class="eq"></p></div>
+<div class="hand"><h3>✏️ Solve it by hand</h3><pre>Given: h₁ = [1, 1],  h₂ = [1, −1]
+
+CASCADE  h_eq = h₁ ∗ h₂
+h_eq[0] = h₁[0]·h₂[0]                     = 1·1          =  1
+h_eq[1] = h₁[0]·h₂[1] + h₁[1]·h₂[0]      = 1·(−1) + 1·1 =  0
+h_eq[2] = h₁[1]·h₂[1]                     = 1·(−1)       = −1
+h_eq = [1, 0, −1]
+
+PARALLEL  h_eq = h₁ + h₂   (add sample by sample)
+h_eq[0] = 1 + 1    = 2
+h_eq[1] = 1 + (−1) = 0
+h_eq = [2, 0]
+
+CAUSALITY: check h[n] for every n &lt; 0
+h = [1, 0.5, 0.25] starting at n = 0:  h[−1] = 0 → causal
+same h starting at n = −1:             h[−1] = 1 ≠ 0 → NOT causal</pre></div>`,
+i(){const P=id=>$(id).value.split(',').map(Number).filter(v=>!isNaN(v));
+const u=()=>{const a=P('i1'),b=P('i2');if(!a.length||!b.length)return;const n=Math.max(a.length,b.length);
+$('c4').innerHTML=S(conv(a,b),{c:'var(--g)',h:130,l:'cascade'});
+$('d4').innerHTML=S(Array.from({length:n},(_,i)=>(a[i]||0)+(b[i]||0)),{c:'var(--p)',h:130,l:'parallel'})};
+$('i1').oninput=$('i2').oninput=u;u();
+const v=()=>{const s=+$('s4').value;$('n4').textContent=s;const h=[1,.5,.25],a=Array(8).fill(0);h.forEach((x,j)=>a[s+3+j]=x);
+$('p4').innerHTML=S(a,{o:-3,h:130,c:s<0?'var(--bad)':'var(--b)',l:'shifted impulse response'});
+$('t4').innerHTML=s<0?'<span class="tag bad">Not causal</span> it answers before the tap':'<span class="tag">Causal</span> h[n] = 0 for n &lt; 0'};
+$('s4').oninput=v;v()}});
+// ---------- Lesson 5
+L.push({h:`<h2>Lesson 5: BIBO stability</h2>
+<p><b>Bounded input, bounded output.</b> If we put in something that stays small, a stable system gives back something that stays small. Think of a microphone too close to a speaker: a tiny sound grows into a loud squeal. That is unstable.</p>
+<p class="eq">Stable ⟺ Σ |h[n]| &lt; ∞</p>
+<p>Test it. The input is the constant 1 (clearly bounded). The system is y[n] = a·y[n−1] + x[n].</p>
+<div class="box"><label for="s5">a = <b id="n5"></b></label><input type="range" id="s5" min="-1.3" max="1.3" step="0.05" value="0.5">
+<p class="fl">Input x[n] = 1</p><div id="x5"></div><p class="fl">Output y[n]</p><div id="y5"></div><p id="t5" class="eq"></p></div>
+<p><span class="k">Why it works.</span> If Σ|h| is finite and |x| ≤ Mx, then |y| ≤ Mx · Σ|h|, which is finite. If Σ|h| is infinite, we choose x to match the signs of h, so every term adds up and the output explodes.</p>
+${SRC([['g','x[n] = 1','we chose a constant 1 as the bounded input. Its limit is Mx = 1.'],['g','a = 0.5, 2, 1','three example feedback numbers: below 1, above 1, and exactly 1.'],['r','h[n] = aⁿ','from Lesson 2: each step multiplies by a.'],['r','1/(1−r)','the geometric series result. The animation below shows where it comes from.'],['c','2','1/(1−0.5) = 1/0.5 = 2, so |y| is at most Mx·2 = 2.']])}
+<p class="k"><b>▶ Watch the geometric series trick, step by step</b></p><div id="st5"></div>
+<div class="hand"><h3>✏️ Solve it by hand</h3><pre>Step 1. Bound the output (input |x[n]| ≤ Mx):
+|y[n]| = |Σ h[k]·x[n−k]| ≤ Σ |h[k]|·|x[n−k]| ≤ Mx · Σ |h[k]|
+So if S = Σ|h| is finite, |y[n]| ≤ Mx·S is finite → stable.
+
+Step 2. Add up a geometric series (h[n] = aⁿ, r = |a|):
+S = 1 + r + r² + r³ + …
+r·S =     r + r² + r³ + …
+S − r·S = 1   →   S(1 − r) = 1   →   S = 1 / (1 − r)   (only if r &lt; 1)
+
+Step 3. Try the three cases with x[n] = 1  (so Mx = 1):
+a = 0.5:  S = 1/(1−0.5) = 2,  so |y| ≤ 2
+          y = 1, 1.5, 1.75, 1.875, … → 2  ✔ bounded
+a = 2:    S = 1 + 2 + 4 + 8 + … = ∞
+          y = 1, 3, 7, 15, …           ✘ unbounded
+a = 1:    S = 1 + 1 + 1 + … = ∞
+          y = 1, 2, 3, 4, …            ✘ unbounded</pre></div>`,
+i(){stepper('st5',[['S = 1 + r + r² + r³ + …','The sum we want (r = |a|).'],['r·S = <i>r</i> + <i>r²</i> + <i>r³</i> + <i>r⁴</i> + …','Multiply every term by r. Each power goes up by one.'],['S − r·S = (1 + r + r² + …) − (r + r² + …)','Subtract the second line from the first.'],['S − r·S = <i>1</i>','Everything cancels except the first 1.'],['<i>S·(1 − r)</i> = 1','Factor S out of the left side.'],['<i>S = 1 / (1 − r)</i>','Divide both sides by (1 − r). It moves to the bottom on the right: a transposition.'],['r = 0.5  →  S = 1 / (1 − 0.5) = 1 / 0.5 = 2','A real example. A finite sum means stable.']]);const u=()=>{const a=+$('s5').value,N=20,x=Array(N).fill(1),y=geo(a,N,x);$('n5').textContent=a.toFixed(2);
+const sh=Array.from({length:N},(_,n)=>Math.abs(a)**n).reduce((p,c)=>p+c,0),ok=Math.abs(a)<1;
+$('x5').innerHTML=S(x,{h:90,c:'var(--dim)',l:'input'});$('y5').innerHTML=S(y,{h:170,c:ok?'var(--g)':'var(--bad)',l:'output'});
+$('t5').innerHTML=`Σ|h| of the first 20 terms = ${f2(sh)} `+(ok?`<span class="tag">Settles down: stable</span>`:`<span class="tag bad">Keeps growing: unstable</span>`)};
+$('s5').oninput=u;u()}});
+// ---------- Lesson 6
+L.push({h:`<h2>Lesson 6: Checking FIR and IIR</h2>
+<p><b>FIR:</b> h[n] has only a few terms, so Σ|h| is a finite number of finite numbers. <span class="tag">Always stable.</span></p>
+<p><b>IIR:</b> the sum has infinite terms, so we check it. For h[n] = aⁿ:</p>
+<p class="eq">Σ |a|ⁿ = 1 / (1 − |a|)  only if |a| &lt; 1</p>
+<div class="row" id="g6"></div>
+<p class="eq">|a| &lt; 1 → h[n] fades → STABLE &nbsp;&nbsp; |a| ≥ 1 → h[n] stays or grows → UNSTABLE</p>
+${SRC([['g','0.8','the feedback number in y[n] = 0.8·y[n−1] + x[n]. The question gives it.'],['c','h[n] = 0.8ⁿ','the same pattern as Lesson 2 with a = 0.8.'],['r','1 / (1 − 0.8)','from the geometric series formula 1/(1−|a|).'],['c','1 / 0.2 = 5','1 − 0.8 = 0.2, then 1 ÷ 0.2 = 5.'],['g','1.5','an example above 1, picked to show an unstable system.'],['c','6 in the FIR example','|1| + |2| + |−3| = 6. Take the absolute value of each number first.']])}
+<p class="k"><b>▶ Watch a stability check, step by step</b></p><div id="st6"></div>
+<div class="hand"><h3>✏️ Solve it by hand</h3><pre>Recipe:  1) find h[n]   2) write Σ|h[n]|   3) check it converges
+
+Example A (IIR): y[n] = 1.5·y[n−1] + x[n]
+  h[n] = 1.5ⁿ,  |a| = 1.5 ≥ 1
+  Σ|h| = 1 + 1.5 + 2.25 + … = ∞   → UNSTABLE
+
+Example B (FIR): y[n] = x[n] + 2·x[n−1] − 3·x[n−2]
+  h = [1, 2, −3]
+  Σ|h| = |1| + |2| + |−3| = 1 + 2 + 3 = 6 &lt; ∞   → STABLE
+  (a finite sum is always finite)
+
+Practice: y[n] = 0.8·y[n−1] + x[n]
+  h[n] = 0.8ⁿ,  |0.8| &lt; 1
+  Σ|h| = 1 / (1 − 0.8) = 1 / 0.2 = 5 &lt; ∞   → STABLE</pre></div>
+<div class="box"><b>Practice:</b> y[n] = 0.8·y[n−1] + x[n]. Is it stable? What is Σ|h|?
+<details><summary>Show the answer</summary><p>Here a = 0.8, and |0.8| &lt; 1, so it is <span class="tag">stable</span>. Σ|h| = 1 / (1 − 0.8) = 5.</p></details></div>`,
+i(){stepper('st6',[['y[n] = 0.8·y[n−1] + x[n]','The system. Is it stable?'],['h[n] = <i>0.8ⁿ</i>','Step 1: find h[n]. It is the same pattern as before with a = 0.8.'],['Σ|h[n]| = Σ |0.8|ⁿ = 1 + 0.8 + 0.64 + …','Step 2: write the sum of absolute values.'],['|a| = 0.8 &lt; 1','Step 3: is |a| below 1? Yes, so the series adds up to a finite number.'],['Σ|h| = 1 / (1 − <i>0.8</i>)','Use S = 1 / (1 − r).'],['Σ|h| = 1 / <i>0.2</i> = <i>5</i>','Subtract, then divide.'],['<i>5 &lt; ∞  →  STABLE ✔</i>','Final answer.']]);const C=[['a = 0.5','Σ = 1/(1−0.5) = 2','Stable',.5],['a = 2','Σ = ∞','Unstable',2],['a = 1 (accumulator)','Σ = ∞','Unstable',1]];
+$('g6').innerHTML=C.map(([t,s,r,a])=>`<div class="box"><b>${t}</b>${S(geo(a,8),{h:130,c:r=='Stable'?'var(--g)':'var(--bad)',l:'h[n] for '+t})}<p class="fl">${s}</p><span class="tag ${r=='Stable'?'':'bad'}">${r}</span></div>`).join('')}});
+// ---------- Lesson 0 (beginner)
+L.unshift({h:`<h2>Lesson 0: Start here, the very basics</h2>
+<p>Take this slowly. Every later lesson uses only the five ideas below. Try each slider before you move on.</p>
+<h3>Idea 1: A signal is a list of numbers</h3>
+<p>A signal is just numbers in order, like the temperature each hour. We write it <b>x[n]</b>. The letter <b>n</b> is the position number, and it starts at <b>0</b>, not 1.</p>
+<div class="box"><label for="s0a">Pick position n = <b id="n0a"></b></label><input type="range" id="s0a" min="0" max="4" value="2"><div id="p0a"></div><p id="t0a" class="eq"></p></div>
+<h3>Idea 2: x[n−1] means one step back</h3>
+<p>The minus sign inside the bracket means <b>look at an earlier sample</b>. x[n−1] is the number one step before position n. We call this a delay. If there is no earlier sample, we use 0.</p>
+<div class="box"><label for="s0b">Delay d = <b id="n0b"></b></label><input type="range" id="s0b" min="0" max="3" value="1"><div id="p0b"></div><p id="t0b" class="eq"></p></div>
+<h3>Idea 3: Σ means add them all up</h3>
+<p>Σ (sigma) is just a short way to write a long plus-sign line. The bottom tells you where k starts. The top tells you where k stops.</p>
+<div class="box"><label for="s0c">Stop at k = <b id="n0c"></b></label><input type="range" id="s0c" min="0" max="4" value="2"><div id="p0c"></div><p id="t0c" class="eq"></p></div>
+<h3>Idea 4: Two special signals and the absolute value</h3>
+<div class="row"><div class="box"><b>δ[n]</b> (the impulse): 1 at n = 0, and 0 everywhere else. One single tap.<div id="p0d1"></div></div>
+<div class="box"><b>u[n]</b> (the step): 0 before n = 0, and 1 from n = 0 onward. A switch turned on.<div id="p0d2"></div></div></div>
+<p><b>|a|</b> is the absolute value. It removes the minus sign: |−3| = 3 and |3| = 3.</p>
+<h3>Idea 5: Solve anything with a table</h3>
+<p>One row for each n. One column for each ingredient. Try a small recipe: <b>y[n] = x[n] + x[n−1]</b>. Change the input list below.</p>
+<div class="box"><p>x = <input type="text" id="i0" value="2, 4, 6" aria-label="input list"></p><table class="tb" id="tb0"></table><p id="r0" class="eq"></p></div>
+${SRC([['g','x = [3, 6, 9, 12, 15]','an example list. Any list works the same way.'],['d','x[−1] = 0','before the first sample there is nothing, so it counts as 0.'],['g','0.8 in y[n] − 0.8·y[n−1]','a feedback number we chose. In a real problem, it is written in the equation.'],['r','the sign flip','moving a term across the = sign changes its sign. This comes from adding the same thing to both sides.'],['g','x = [2, 4, 6] in the table','a chosen example. Type any list you like.']])}
+<h3>Idea 6: Moving a term to the other side</h3>
+<p>Sometimes we must get y[n] alone on the left. Watch how a term crosses the equal sign.</p><div id="st0a"></div>
+<p class="k"><b>▶ Watch a full problem solved, step by step</b></p><div id="st0b"></div>
+<div class="hand"><h3>✏️ The 5 steps for any problem</h3><pre>1) Write the recipe and the input list.
+   y[n] = x[n] + x[n−1],   x = [2, 4, 6]
+
+2) Choose the n values. Start at n = 0.
+
+3) For each n, replace x[n−k] by the number at that position.
+   A position below 0 counts as 0.
+
+4) Do the arithmetic.
+   n = 0:  x[0] + x[−1] = 2 + 0 = 2
+   n = 1:  x[1] + x[0]  = 4 + 2 = 6
+   n = 2:  x[2] + x[1]  = 6 + 4 = 10
+
+5) Write the answer as a list:  y = [2, 6, 10]</pre></div>
+<div class="hand"><h3>✏️ Word list</h3><pre>sample    one number in the list
+x[n]      the input at position n
+y[n]      the output at position n
+h[n]      the impulse response (the echo of one tap)
+δ[n]      the impulse (one tap)
+Σ         add them all up
+∗         convolution (the "add the echoes" operation)
+FIR       the echo stops.   IIR: the echo goes on forever.
+stable    small input gives small output (BIBO)</pre></div>
+<p>Ready? Go to tab <b>1 Recipe</b>.</p>`,
+i(){stepper('st0a',[['y[n] − 0.8·y[n−1] = x[n]','Start. We want y[n] alone on the left.'],['y[n] − 0.8·y[n−1] <i>+ 0.8·y[n−1]</i> = x[n] <i>+ 0.8·y[n−1]</i>','Add the same thing to BOTH sides. Whatever we do to one side, we do to the other.'],['y[n] <i>+ 0</i> = x[n] + 0.8·y[n−1]','On the left, −0.8·y[n−1] and +0.8·y[n−1] cancel to 0.'],['<i>y[n] = x[n] + 0.8·y[n−1]</i>','Done. The term moved across the equal sign and its sign flipped (− became +). This is called transposing.']]);
+stepper('st0b',[['y[n] = x[n] + x[n−1]','The recipe.'],['x = [2, 4, 6]','The input list. The positions are n = 0, 1, 2.'],['y[0] = x[0] + x[−1]','Write the recipe for n = 0.'],['y[0] = <i>2</i> + <i>0</i>','Replace each x by its number. x[−1] is before the start, so it is 0.'],['y[0] = 2','Add. First answer.'],['y[1] = x[1] + x[0] = <i>4 + 2</i> = 6','n = 1: both numbers exist now.'],['y[2] = x[2] + x[1] = <i>6 + 4</i> = 10','n = 2.'],['<i>y = [2, 6, 10]</i>','Final answer.']]);
+const x=[3,6,9,12,15],P=id=>$(id);
+const a=()=>{const n=+P('s0a').value;P('n0a').textContent=n;P('p0a').innerHTML=S(x,{hl:[n],l:'x[n]'});P('t0a').textContent=`x[${n}] = ${x[n]}  (position ${n} holds the number ${x[n]})`};
+const b=()=>{const d=+P('s0b').value;P('n0b').textContent=d;const y=x.map((_,n)=>n-d>=0?x[n-d]:0);P('p0b').innerHTML=S(y,{c:'var(--p)',l:'delayed signal'});P('t0b').textContent=`x[n−${d}] = [${y.join(', ')}]   (the list slides right by ${d})`};
+const c=()=>{const N=+P('s0c').value;P('n0c').textContent=N;const t=x.slice(0,N+1);P('p0c').innerHTML=S(x.map((v,i)=>i<=N?v:null),{c:'var(--g)',l:'terms being added'});P('t0c').textContent=`Σ x[k] (k = 0 to ${N}) = ${t.join(' + ')} = ${t.reduce((s,v)=>s+v,0)}`};
+const d=()=>{const v=P('i0').value.split(',').map(Number).filter(q=>!isNaN(q)&&q!==0||q===0&&P('i0').value.trim()!=='');if(!v.length)return;let r='<tr><th>n</th><th>x[n]</th><th>x[n−1]</th><th>y[n] = x[n] + x[n−1]</th></tr>';
+v.forEach((q,n)=>{const p=n>0?v[n-1]:0;r+=`<tr><td>${n}</td><td>${q}</td><td>${p}</td><td>${q} + ${p} = ${q+p}</td></tr>`});
+P('tb0').innerHTML=r;P('r0').textContent=`y = [${v.map((q,n)=>q+(n>0?v[n-1]:0)).join(', ')}]`};
+P('p0d1').innerHTML=S([1,0,0,0,0,0],{h:110,c:'var(--y)',l:'impulse'});P('p0d2').innerHTML=S([1,1,1,1,1,1],{h:110,c:'var(--g)',l:'step'});
+P('s0a').oninput=a;P('s0b').oninput=b;P('s0c').oninput=c;P('i0').oninput=d;a();b();c();d()}});
+// ---------- Answers (Check Your Knowledge, Q1 to Q6)
+L.push({h:`<h2>✔ Answers: Check Your Knowledge</h2>
+<p>Each answer has a short version in plain words, then a step-by-step animation. Press <b>⏭ Next</b> for one line at a time.</p>
+${SRC([['g','x = [2, 5, 1] and h = [1, 0.5]','made-up example numbers. Your book uses its own. The method is what matters.'],['c','2h = [2, 1, 0, 0]','2 × [1, 0.5] = [2, 1], then add zeros to reach length 4.'],['c','5·h[n−1] = [0, 5, 2.5, 0]','5 × [1, 0.5] = [5, 2.5], shifted right by 1.'],['c','y = [2, 6, 3.5, 0.5]','column sums: 2; 1 + 5 = 6; 0 + 2.5 + 1 = 3.5; 0.5.'],['r','a₁ = −0.5','the general form has a minus in front of the a-sum, so y[n] = 0.5·y[n−1] + x[n] means a₁ = −0.5.'],['g','a = 0.5 and a = 1.5','one example below 1 and one above 1.']])}
+<h3>Q1. What is an LCCDE? Roles of a<sub>k</sub>, b<sub>k</sub>, order N, recursive vs nonrecursive</h3>
+<p>An LCCDE is a rule with fixed numbers that builds the output y[n] from <b>past outputs</b> and the <b>present and past inputs</b>. The b<sub>k</sub> weigh the inputs, and the a<sub>k</sub> weigh the old outputs. The order N is how far back the output memory goes. If all a<sub>k</sub> = 0 the system is <b>nonrecursive</b> (no feedback). If any a<sub>k</sub> ≠ 0 it is <b>recursive</b>.</p><div id="aq1"></div>
+<h3>Q2. Impulse response h[n], initial rest, FIR vs IIR</h3>
+<p>h[n] is the output when the input is the single tap δ[n]. The difference equation gives one clear h[n] only if the system starts at <b>initial rest</b> (all zero before the tap). <b>FIR</b>: h[n] has finitely many nonzero values. <b>IIR</b>: it has infinitely many.</p><div id="aq2"></div>
+<div class="row"><div class="box"><p class="fl">FIR: the echo stops</p><div id="aq2a"></div></div><div class="box"><p class="fl">IIR: the echo never fully stops</p><div id="aq2b"></div></div></div>
+<h3>Q3. Why h[n] describes a whole LTI system (convolution sum)</h3>
+<p>Any input is a pile of scaled and shifted taps. <b>Time invariance</b> says a tap at time k gives the echo h[n−k]. <b>Linearity</b> says a bigger tap gives a bigger echo, and echoes add. So y[n] = Σ x[k]·h[n−k] = x[n] ∗ h[n].</p><div id="aq3"></div>
+<div class="box"><p class="fl">Final output for x = [2, 5, 1] and h = [1, 0.5]</p><div id="aq3a"></div></div>
+<h3>Q4. Convolution properties, cascade, parallel, causality</h3>
+<p><b>Commutative</b>: x∗h = h∗x. <b>Associative</b>: two systems in a row act like one system h₁∗h₂. <b>Distributive</b>: two systems side by side act like h₁+h₂. <b>Causal</b>: h[n] = 0 for n &lt; 0, so the output never depends on future inputs.</p><div id="aq4"></div>
+<div class="row"><div class="box"><p class="fl">Cascade h₁∗h₂ = [1, 0, −1]</p><div id="aq4a"></div></div><div class="box"><p class="fl">Parallel h₁+h₂ = [2, 0]</p><div id="aq4b"></div></div></div>
+<h3>Q5. BIBO stability: the condition, sufficiency, necessity</h3>
+<p>BIBO stable means every bounded input gives a bounded output. For an LTI system this holds exactly when S<sub>h</sub> = Σ|h[n]| is finite. <b>Sufficiency</b>: finite S<sub>h</sub> caps the output at M<sub>x</sub>·S<sub>h</sub>. <b>Necessity</b>: if S<sub>h</sub> is infinite, one bounded input makes the output blow up.</p><div id="aq5"></div>
+<h3>Q6. Checking FIR and IIR, one stable and one unstable example</h3>
+<p><b>FIR</b>: a finite number of finite terms always adds to a finite number, so it is always stable. <b>IIR</b>: infinitely many terms, so check S<sub>h</sub>. Stable example: h[n] = 0.5ⁿu[n]. Unstable example: h[n] = 1.5ⁿu[n]. The only difference is whether h[n] fades or grows. For your IEEE citations, find the matching example in your references [1] to [4] and cite the exact section.</p><div id="aq6"></div>
+<div class="row"><div class="box"><p class="fl">Stable: h[n] = 0.5ⁿ fades, S<sub>h</sub> = 2</p><div id="aq6a"></div></div><div class="box"><p class="fl">Unstable: h[n] = 1.5ⁿ grows, S<sub>h</sub> = ∞</p><div id="aq6b"></div></div></div>
+<div class="hand"><h3>✏️ Before you submit</h3><pre>Rewrite each answer in your own words.
+Add IEEE in-text citations like [1], [2] and a reference list.
+File: PDF, named StudentNo_LASTNAME_ASSESSMENT5</pre></div>`,
+i(){stepper('aq1',[['y[n] = − Σ(k=1..N) a_k·y[n−k]  +  Σ(k=0..M) b_k·x[n−k]','The general form.'],['y[n] = − Σ a_k·y[n−k]  +  <i>Σ b_k·x[n−k]</i>','The second part uses INPUTS x. The b_k are their weights (feedforward).'],['y[n] = <i>− Σ a_k·y[n−k]</i>  +  Σ b_k·x[n−k]','The first part uses past OUTPUTS y. The a_k are their weights (feedback).'],['Order N = <i>the largest delay of y</i>','N is how many past outputs the system remembers.'],['all a_k = 0  →  <i>nonrecursive</i>   |   some a_k ≠ 0  →  <i>recursive</i>','No feedback versus feedback.'],['y[n] = 0.5·y[n−1] + x[n]   →   N = 1,  a₁ = <i>−0.5</i>,  b₀ = 1','Example. The minus in front of the sum means a₁ = −0.5. It has feedback, so it is recursive.']]);
+stepper('aq2',[['x[n] = δ[n]   ⇒   y[n] = h[n]','Feed in one tap. The output is the impulse response.'],['Initial rest:  y[n] = 0  for n &lt; 0','Everything is zero before the tap, so the equation has one answer.'],['y[n] = a·y[n−1] + δ[n]','Example system.'],['h[0] = a·0 + 1 = <i>1</i>,   h[1] = <i>a</i>,   h[2] = <i>a²</i>,   …','Solve one step at a time.'],['h[n] = <i>aⁿ</i>  for n ≥ 0','The echo never becomes exactly 0, so it is IIR.'],['FIR:  h[n] = 0  for n &lt; 0 and n &gt; M','A finite number of nonzero values. No feedback, so it is FIR.']]);
+$('aq2a').innerHTML=S([1/3,1/3,1/3,0,0,0,0,0],{c:'var(--g)',h:130,l:'FIR'});$('aq2b').innerHTML=S(geo(.5,8),{c:'var(--p)',h:130,l:'IIR'});
+stepper('aq3',[['x = [2, 5, 1]','The input list.'],['x[n] = <i>2</i>·δ[n] + <i>5</i>·δ[n−1] + <i>1</i>·δ[n−2]','Step 1. Write the input as scaled and shifted taps.'],['δ[n−k]  →  <i>h[n−k]</i>','Step 2. Time invariance: a shifted tap gives a shifted echo.'],['y[n] = <i>2</i>·h[n] + <i>5</i>·h[n−1] + <i>1</i>·h[n−2]','Step 3. Linearity: scale each echo and add them.'],['h = [1, 0.5]:   2h = [2, 1, 0, 0]','Echo of the first tap.'],['5·h[n−1] = [0, 5, 2.5, 0]','Echo of the second tap, shifted right by 1.'],['1·h[n−2] = [0, 0, 1, 0.5]','Echo of the third tap, shifted right by 2.'],['<i>y = [2, 6, 3.5, 0.5]</i>','Add the three echoes column by column. This is the convolution sum.']]);
+$('aq3a').innerHTML=S([2,6,3.5,.5],{c:'var(--g)',h:130,l:'y'});
+stepper('aq4',[['h₁ = [1, 1],   h₂ = [1, −1]','Two systems.'],['Cascade: h_eq = h₁ ∗ h₂','Associative: two in a row = one combined system.'],['h_eq[0] = 1·1 = <i>1</i>,   h_eq[1] = 1·(−1) + 1·1 = <i>0</i>,   h_eq[2] = 1·(−1) = <i>−1</i>','Convolve.'],['h₂ ∗ h₁ = [1, 0, −1]  (same)','Commutative: the order does not change the answer.'],['Parallel: h_eq = h₁ + h₂ = [1+1, 1+(−1)] = <i>[2, 0]</i>','Distributive: add sample by sample.'],['Causal check: h[n] = 0 for every n &lt; 0','Both answers start at n = 0, so they are causal.']]);
+$('aq4a').innerHTML=S([1,0,-1],{c:'var(--g)',h:120,l:'cascade'});$('aq4b').innerHTML=S([2,0],{c:'var(--p)',h:120,l:'parallel'});
+stepper('aq5',[['|x[n]| ≤ Mx &lt; ∞   ⇒   |y[n]| ≤ My &lt; ∞','The meaning of BIBO.'],['y[n] = Σ h[k]·x[n−k]','LTI output as a convolution.'],['|y[n]| ≤ Σ |h[k]|·<i>|x[n−k]|</i>','Absolute value of a sum is at most the sum of absolute values.'],['|y[n]| ≤ <i>Mx</i>·Σ |h[k]| = Mx·S_h','Replace |x| by its limit Mx. So S_h &lt; ∞ gives a finite limit: SUFFICIENT.'],['If S_h = ∞:  choose  <i>x[−n] = sign(h[n])</i>  (+1 or −1)','Necessity. This x is bounded by 1.'],['y[0] = Σ h[k]·x[−k] = Σ |h[k]| = <i>∞</i>','Every term adds up. The output explodes, so S_h &lt; ∞ is NECESSARY.'],['<i>BIBO stable  ⟺  S_h = Σ |h[n]| &lt; ∞</i>','The final condition for an LTI system.']]);
+stepper('aq6',[['FIR:  h = [h₀, …, h_M]','Finite list.'],['S_h = Σ(n=0..M) |h[n]| = <i>a finite sum</i>','Finite terms, each finite, so S_h is finite. Always stable.'],['IIR:  h[n] = aⁿ u[n]','Infinitely many terms. We must check.'],['S_h = Σ |a|ⁿ = 1 + |a| + |a|² + …  = <i>1 / (1 − |a|)</i>   if |a| &lt; 1','The geometric series.'],['a = 0.5:  S_h = 1 / (1 − 0.5) = <i>2</i>  →  STABLE ✔','h[n] fades.'],['a = 1.5:  1 + 1.5 + 2.25 + …  = <i>∞</i>  →  UNSTABLE ✘','h[n] grows, so the sum is infinite.']]);
+$('aq6a').innerHTML=S(geo(.5,8),{c:'var(--g)',h:130,l:'stable'});$('aq6b').innerHTML=S(geo(1.5,8),{c:'var(--bad)',h:130,l:'unstable'})}});
+// ---------- Easy lesson (gentlest start)
+L.unshift({h:`<h2>★ Easy: the gentlest start</h2>
+<p>No hard words here. We use a coin story and very small steps. Take your time. Use <b>⏭ Next</b> and read one line at a time.</p>
+<h3>Step A: Numbers in boxes</h3>
+<p>A signal is just a row of boxes with numbers inside. Each box has a position number under it. We start counting at <b>0</b>, not 1.</p>
+<div class="box"><div id="ez1"></div><p class="fl">The small number under each box is its position.</p></div>
+<h3>Step B: A machine that adds today and yesterday</h3>
+<p>Imagine you get some coins every day. We want to know: <b>today’s coins + yesterday’s coins</b>. Move the slider to pick a day.</p>
+<div class="box"><label for="ez2s">Day = <b id="ez2n"></b></label><input type="range" id="ez2s" min="0" max="4" value="2">
+<p class="fl">Coins you got (yellow = today, pink = yesterday)</p><div id="ez2a"></div><p id="ez2t" class="eq"></p><p class="fl">Answers so far</p><div id="ez2b"></div></div>
+${SRC([['g','2, 4, 6','the coins per day. We chose them as the example. In a real problem, the question gives them to you.'],['d','0 for yesterday on day 0','there is no day before day 0, so we use 0. This is always the rule for samples before the start.'],['r','answer = today + yesterday','this is the rule (the recipe). A real question gives you the rule too.'],['c','6 and 10','worked out in earlier steps: 4 + 2 = 6, then 6 + 4 = 10.'],['d','position 0','we always start counting at 0.']],'GIVEN = the problem gives it to you. RULE = it comes from the formula. DEFAULT = it is always the same. COMPUTED = you worked it out in an earlier step.')}
+<h3>Step C: Watch it solved very slowly</h3><div id="ez3"></div>
+<h3>Step D: Words become symbols</h3>
+<p>Math people like short names. Watch how our words turn into symbols.</p><div id="ez4"></div>
+<h3>Step E: Your turn</h3>
+<p>Type your own coins. Try to find the answers on paper first. Then open the answers.</p>
+<div class="box"><p>Coins = <input type="text" id="ez5i" value="1, 3, 5" aria-label="your coins"></p><div id="ez5a"></div>
+<details><summary>Show the answers (today + yesterday)</summary><div id="ez5o"></div></details></div>
+<h3>Step F: Why an echo matters</h3>
+<p>Some machines remember their own old answer. Then one knock makes an echo. Each echo is a number times the one before. Move the slider and watch.</p>
+<div class="box"><label for="ez6s">Each echo is <b id="ez6n"></b> times the one before</label><input type="range" id="ez6s" min="0" max="1.5" step="0.1" value="0.5"><div id="ez6a"></div><p id="ez6t" class="eq"></p></div>
+<h3>The big ideas in plain words</h3>
+<ul><li><b>Difference equation</b> = a rule that makes today’s answer from today’s number and older numbers.</li>
+<li><b>Impulse</b> = knock once. <b>Impulse response h</b> = the echo you hear.</li>
+<li><b>FIR</b> = the echo stops. <b>IIR</b> = the echo keeps going, because the machine remembers its own old answer.</li>
+<li><b>Convolution</b> = add up all the echoes.</li>
+<li><b>Stable</b> = a small sound in gives a small sound out. Test: add up the echo sizes. If you get a normal number, it is stable.</li>
+<li><b>Causal</b> = the machine cannot see the future.</li></ul>
+<p>Done? Go to the tab <b>0 Start</b>.</p>`,
+i(){const x=[2,4,6,8,10],P=id=>$(id),bx=(a,h=[],p=[],c='')=>'<div class="bxs">'+a.map((v,i)=>`<div class="bx${h.includes(i)?' hl':''}${p.includes(i)?' pk':''}${v==null?' q':''}${c}"><span>${v==null?'?':v}</span><small>${i}</small></div>`).join('')+'</div>';
+P('ez1').innerHTML=bx([3,6,9,12]);
+const u=()=>{const n=+P('ez2s').value,t=x[n],y=n>0?x[n-1]:0;P('ez2n').textContent=n;P('ez2a').innerHTML=bx(x,[n],n>0?[n-1]:[]);
+P('ez2t').textContent=`Today = ${t}.  Yesterday = ${n>0?y:'nothing, so 0'}.  ${t} + ${y} = ${t+y}`;
+P('ez2b').innerHTML=bx(x.map((v,i)=>i<=n?v+(i>0?x[i-1]:0):null),[],[],' gr')};
+P('ez2s').oninput=u;u();
+stepper('ez3',[['Coins each day:   2,  4,  6','Day 0 you get 2 coins. Day 1 you get 4. Day 2 you get 6.'],['Our rule:   answer = today + yesterday','The rule in plain words first. Symbols come later.'],['Day 0:   today = 2,   yesterday = <i>nothing, so 0</i>','There is no yesterday on the first day, so we use 0.'],['Day 0:   2 + 0 = <i>2</i>','Add them. The first answer is 2.'],['Day 1:   today = 4,   yesterday = <i>2</i>','Yesterday was day 0. We got 2 coins.'],['Day 1:   4 + 2 = <i>6</i>','Add them. The second answer is 6.'],['Day 2:   today = 6,   yesterday = <i>4</i>','Yesterday was day 1. We got 4 coins.'],['Day 2:   6 + 4 = <i>10</i>','Add them. The third answer is 10.'],['Answers:   <i>2,  6,  10</i>','Finished! That is the whole method: look, plug in, add.']]);
+stepper('ez4',[['today  →  <i>x[n]</i>','Today’s number is written x[n].'],['yesterday  →  <i>x[n−1]</i>','The −1 means one day back.'],['answer  →  <i>y[n]</i>','The answer for day n is written y[n].'],['answer = today + yesterday','Our rule in words.'],['<i>y[n] = x[n] + x[n−1]</i>','The same rule in symbols. Now you can read it!']]);
+const e=()=>{const v=P('ez5i').value.split(',').map(Number).filter(q=>!isNaN(q));P('ez5a').innerHTML=bx(v);P('ez5o').innerHTML=bx(v.map((q,n)=>q+(n>0?v[n-1]:0)),[],[],' gr')};
+P('ez5i').oninput=e;e();
+const w=()=>{const a=+P('ez6s').value,r=Array.from({length:6},(_,n)=>+(a**n).toFixed(2));P('ez6n').textContent=a.toFixed(1);
+P('ez6a').innerHTML=bx(r,[],[],a<1?' gr':' bd');
+P('ez6t').textContent=a<1?'Each echo is smaller. The echo fades away. STABLE.':a==1?'Each echo stays the same size forever. NOT stable.':'Each echo is bigger. It blows up. NOT stable.'};
+P('ez6s').oninput=w;w()}});
+// ---------- Arrows lesson: animated procedures drawn with arrows
+const V={y:'--y',g:'--g',p:'--p',b:'--b',r:'--bad',dim:'--dim',q:'--dim'};
+const MK=`<defs>${[['y','--y'],['g','--g'],['p','--p'],['b','--b'],['r','--bad']].map(([i,c])=>`<marker id='ah${i}' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L10 5L0 10z' style='fill:var(${c})'/></marker>`).join('')}</defs>`;
+const AR=(a,b,c,d,o,nw)=>`<line ${nw?'class=dr':''} x1=${a} y1=${b} x2=${c} y2=${d} pathLength=1 stroke-width=3 style='stroke:var(${V[o]})' marker-end='url(#ah${o})'/>`;
+const BX=(cx,y,w,h,t,o,nw,l)=>`<g ${nw?'class=pop':''}><rect x=${cx-w/2} y=${y} width=${w} height=${h} rx=8 fill=none stroke-width=3 style='stroke:var(${V[o||'dim']})${o=='q'?';stroke-dasharray:5 4':''}'/><text x=${cx} y=${y+h/2+6} style='font-size:18px'>${t}</text>${l?`<text x=${cx} y=${y-5} style='fill:var(--dim)'>${l}</text>`:''}</g>`;
+const SV=(h,g)=>`<svg viewBox='0 0 520 ${h}' role='img' aria-label='animated procedure with arrows'>${MK}${g}</svg>`;
+function player(id,total,draw){const el=$(id);let k=0,tm=null;el.className='box stp';
+el.innerHTML=`<div class='bar'><button data-a='p'>▶ Play</button><button data-a='b'>⏮ Back</button><button data-a='n'>⏭ Next</button><button data-a='r'>↺ Reset</button><span class='fl' id='${id}c'></span></div><div id='${id}v'></div><p class='eq' id='${id}t'></p>`;
+const paint=()=>{const r=k?draw(k):['<p class=fl>Press Play or Next to begin.</p>',''];$(id+'v').innerHTML=r[0];$(id+'t').textContent=r[1];$(id+'c').textContent=`Step ${k} of ${total}`};
+const stop=()=>{clearInterval(tm);tm=null;el.querySelector('[data-a=p]').textContent='▶ Play'};
+const nx=()=>{if(k<total){k++;paint()}if(k>=total)stop()};
+el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=='p'){if(tm){stop();return}if(k>=total)k=0;nx();if(k<total){tm=setInterval(nx,1600);e.target.textContent='⏸ Pause'}}else{stop();if(a=='n')nx();if(a=='b'&&k>0){k--;paint()}if(a=='r'){k=0;paint()}}};
+paint();return{reset(){stop();k=0;paint()}}}
+const X1=[2,4,6,8],c1=i=>70+i*125;
+const d1=k=>{const n=Math.floor((k-1)/3),s=(k-1)%3,v=X1[n],p=n>0?X1[n-1]:0;let g='';
+X1.forEach((q,i)=>g+=BX(c1(i),22,80,46,q,i==n?'y':i==n-1?'p':'dim',0,'x['+i+']'));
+for(let i=0;i<4;i++){const dn=i<n||(i==n&&s==2);g+=BX(c1(i),205,80,46,dn?X1[i]+(i>0?X1[i-1]:0):'?',dn?'g':'q',i==n&&s==2,'y['+i+']')}
+if(s>=1){g+=AR(c1(n),68,c1(n),104,'y',s==1);
+g+=n>0?AR(c1(n-1)+25,68,c1(n)-14,108,'p',s==1):`<text x=${c1(n)-48} y=127 style='fill:var(--p);font-size:18px'>0</text>`+AR(c1(n)-36,120,c1(n)-17,120,'p',s==1);
+g+=`<circle cx=${c1(n)} cy=120 r=16 fill=none stroke-width=3 style='stroke:var(--dim)'/><text x=${c1(n)} y=127 style='font-size:20px'>+</text>`}
+if(s==2)g+=AR(c1(n),137,c1(n),203,'g',1);
+return[SV(262,g),['Day '+n+': today = '+v+' (yellow), yesterday = '+(n>0?p:'nothing, so 0')+' (pink)','Send both numbers along the arrows into the + box','Add: '+v+' + '+p+' = '+(v+p)+'. Write it in the answer row'][s]]};
+const d2=k=>{const x=[1,2,3],c=i=>190+i*85,R=[60,115,170];let g=`<text x=260 y=28 style='font-size:18px;fill:var(--b)'>x = [1, 2, 3]   h = [1, 1]</text>`;
+for(let j=0;j<3&&j<k;j++){const nw=k==j+1;g+=BX(55,R[j],86,40,x[j]+' × h','y',nw)+AR(100,R[j]+20,c(j)-38,R[j]+20,'p',nw)+BX(c(j),R[j],64,40,x[j],'p',nw)+BX(c(j+1),R[j],64,40,x[j],'p',nw)}
+if(k==4)[0,1,2,3].forEach(i=>{g+=`<line x1=${c(i)} y1=56 x2=${c(i)} y2=245 stroke-width=2 style='stroke:var(--g);stroke-dasharray:3 5'/>`+AR(c(i),245,c(i),283,'g',1)+BX(c(i),285,64,40,[1,3,5,3][i],'g',1,'y['+i+']')});
+return[SV(335,g),k<4?'Tap x['+(k-1)+'] = '+x[k-1]+' makes an echo: '+x[k-1]+' × h, starting at n = '+(k-1):'Add each column (green dotted line): y = [1, 3, 5, 3]']};
+const H3=geo(.5,6),c3=i=>55+i*82;
+const d3=k=>{const n=k-1;let g=`<text x=260 y=26 style='font-size:18px;fill:var(--b)'>h[n] = 0.5 × h[n−1] + tap</text>`;
+for(let i=0;i<6;i++)g+=BX(c3(i),170,64,44,i<=n?f2(H3[i]):'?',i<=n?'g':'q',i==n,'h['+i+']');
+if(n==0)g+=BX(c3(0),70,64,40,'tap 1','y',1)+AR(c3(0),112,c3(0),168,'y',1);
+else g+=`<circle cx=${c3(n)-30} cy=100 r=22 fill=none stroke-width=3 style='stroke:var(--p)'/><text x=${c3(n)-30} y=106 style='font-size:16px'>×0.5</text>`+AR(c3(n-1),168,c3(n)-45,118,'p',1)+AR(c3(n)-30,124,c3(n)-4,168,'g',1);
+return[SV(235,g),n==0?'n = 0: nothing came before, so the tap 1 goes straight in: h[0] = 1':'n = '+n+': take the old answer '+f2(H3[n-1])+', multiply by 0.5, get '+f2(H3[n])+'. The answer feeds back each time.']};
+let fa=.5;
+const d4=k=>{const st=fa<1,tot='Σ|h| = '+(st?f2(1/(1-fa)):'∞');let g=BX(60,78,100,46,'h[n]='+fa+'ⁿ','y',k==1);
+if(k>=2)g+=AR(110,101,133,101,'b',k==2)+BX(185,78,100,46,tot,'p',k==2);
+if(k>=3)g+=AR(235,101,258,101,'b',k==3)+BX(310,78,100,46,'finite?','b',k==3);
+if(k>=4)g+=BX(450,20,110,46,'STABLE',st?'g':'q',k==4)+BX(450,145,110,46,'UNSTABLE',st?'q':'r',k==4)+(st?AR(360,92,393,56,'g',1):AR(360,110,393,158,'r',1));
+return[SV(205,g),['Step 1: find h[n]. Here h[n] = '+fa+'ⁿ','Step 2: add up all |h[n]|. '+tot,'Step 3: is the total a finite number?',st?'Yes, it is finite, so the system is STABLE':'No, it is infinite, so the system is UNSTABLE'][k-1]]};
+L.splice(1,0,{h:`<h2>➜ Arrows: watch the procedure move</h2>
+<p>Follow the arrows. Each arrow shows where a number goes. Press <b>▶ Play</b>, or use <b>⏭ Next</b> for one step at a time.</p>
+<h3>Procedure 1: today + yesterday</h3><p>Yellow = today. Pink = yesterday. Green = the answer.</p><div id='ar1'></div>
+<h3>Procedure 2: add the echoes (convolution)</h3><p>Each input number makes a shifted echo of h. Then we add each column.</p><div id='ar2'></div>
+<h3>Procedure 3: the feedback loop</h3><p>The old answer goes back around, gets multiplied by 0.5, and becomes part of the next answer.</p><div id='ar3'></div>
+<h3>Procedure 4: is it stable?</h3><p>Pick a number for a, then press Play.</p><div class='bar'><button id='fa1'>a = 0.5</button><button id='fa2'>a = 1.5</button></div><div id='ar4'></div>
+${SRC([['g','x = [2, 4, 6, 8]','example inputs. We chose them to keep the adding easy.'],['d','0 for yesterday','day 0 has no yesterday, so we use 0.'],['g','h = [1, 1]','a chosen echo. Each input number makes a copy of it.'],['g','×0.5','the feedback number a = 0.5 we chose for the loop.'],['g','a = 1.5','chosen above 1 to show the unstable path.']])}
+<p class='k'><b>The map for any problem:</b> find the numbers → send them along the arrows → add → write the answer.</p>`,
+i(){player('ar1',12,d1);player('ar2',4,d2);player('ar3',6,d3);const p=player('ar4',4,d4);
+$('fa1').onclick=()=>{fa=.5;p.reset()};$('fa2').onclick=()=>{fa=1.5;p.reset()}}});
+// ---------- Labs (10-12) and Check (13-15)
+const PL=s=>s.split(',').map(Number).filter(v=>!isNaN(v));
+const sim=(b,a,x,N)=>{const y=[];for(let n=0;n<N;n++){let s=0;b.forEach((c,k)=>{if(n-k>=0&&n-k<x.length)s+=c*x[n-k]});a.forEach((c,k)=>{if(n-1-k>=0)s-=c*y[n-1-k]});y.push(+s.toFixed(6))}return y};
+const TBL=(h,r)=>`<tr>${h.map(c=>`<th>${c}</th>`).join('')}</tr>`+r.map(q=>`<tr>${q.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const OK=b=>b?"<span class='tag'>✔</span>":"<span class='tag bad'>✘</span>";
+const sm=a=>a.reduce((p,q)=>p+q,0),eq=(p,q)=>Math.abs(p-q)<.01;
+L.push({h:`<h2>🧪 Lab 1: Difference equation lab</h2>
+<p><b>Lab steps:</b> (1) Predict y[0] and y[1] on paper. (2) Type your numbers. (3) Compare with the table. Use a normal minus sign (-).</p>
+<div class='box wide'><p>b (feedforward) = <input type='text' id='l1b' value='1' aria-label='b coefficients'></p><p>a (feedback: a1, a2, …) = <input type='text' id='l1a' value='-0.5' aria-label='a coefficients'></p><p>x = <input type='text' id='l1x' value='1, 2, 3, 4' aria-label='input'></p>
+<p id='l1e' class='eq'></p><p id='l1k'></p><div id='l1p'></div><table class='tb' id='l1t'></table></div>
+<p class='fl'>Remember the minus sign in the general form. y[n] = 0.5·y[n−1] + x[n] means a1 = -0.5. Try b = 1, 1 and a = 0 for a moving sum (FIR).</p>`,
+i(){const u=()=>{const b=PL($('l1b').value),a=PL($('l1a').value),x=PL($('l1x').value),N=Math.max(x.length,4)+4,y=sim(b,a,x,N);
+$('l1e').textContent='y[n] = '+[...b.map((c,k)=>c+'·x[n'+(k?'−'+k:'')+']'),...a.map((c,k)=>(-c)+'·y[n−'+(k+1)+']')].join(' + ');
+$('l1k').innerHTML=a.every(c=>c==0)?"Type: <span class='tag'>Nonrecursive (FIR): no feedback</span>":"Type: <span class='tag bad'>Recursive: has feedback</span> order N = "+a.length;
+$('l1p').innerHTML=S(y,{c:'var(--g)',h:150,l:'y'});$('l1t').innerHTML=TBL(['n','x[n]','y[n]'],y.map((v,n)=>[n,x[n]??0,f2(v)]))};
+['l1b','l1a','l1x'].forEach(d=>$(d).oninput=u);u()}});
+L.push({h:`<h2>🧪 Lab 2: Impulse response and stability lab</h2>
+<p><b>Lab steps:</b> (1) Guess: will h fade or grow? (2) Type the system. (3) Read the verdict.</p>
+<div class='box wide'><p>b = <input type='text' id='l2b' value='1' aria-label='b coefficients'></p><p>a = <input type='text' id='l2a' value='-0.5' aria-label='a coefficients'></p><div id='l2p'></div><p id='l2k'></p><p id='l2s' class='eq'></p></div>
+<p class='fl'>Try a = -1.5 (unstable), a = -1 (never fades), a = -0.9 (fades slowly). The page feeds in one tap and adds up |h| over 40 terms.</p>`,
+i(){const u=()=>{const b=PL($('l2b').value),a=PL($('l2a').value),h=sim(b,a,[1],40),fir=a.every(c=>c==0),s=h.reduce((p,c)=>p+Math.abs(c),0),fade=Math.abs(h[39])<1e-3;
+$('l2p').innerHTML=S(h.slice(0,12),{c:'var(--p)',h:150,l:'h'});
+$('l2k').innerHTML=(fir?"h stops after "+b.length+" terms, so it is <span class='tag'>FIR</span>":"h keeps going, so it is <span class='tag bad'>IIR</span>")+'<br>First 12 values: '+h.slice(0,12).map(f2).join(', ');
+$('l2s').innerHTML='Σ|h| (first 40 terms) = '+f2(s)+'<br>'+(fir||fade?"<span class='tag'>h fades or stops: STABLE</span>":"<span class='tag bad'>h does not fade: UNSTABLE</span>")};
+['l2b','l2a'].forEach(d=>$(d).oninput=u);u()}});
+L.push({h:`<h2>🧪 Lab 3: Convolution lab</h2>
+<p><b>Lab steps:</b> (1) Predict the length of y. (2) Type x and h. (3) Read each echo row, then the sum row.</p>
+<div class='box wide'><p>x = <input type='text' id='l3x' value='1, 2, 3' aria-label='x'></p><p>h = <input type='text' id='l3h' value='1, 1' aria-label='h'></p><p id='l3n' class='eq'></p><div style='overflow-x:auto'><table class='tb' id='l3t'></table></div><div id='l3p'></div></div>`,
+i(){const u=()=>{const x=PL($('l3x').value),h=PL($('l3h').value);if(!x.length||!h.length)return;const y=conv(x,h);
+$('l3t').innerHTML=TBL(['echo',...y.map((_,n)=>'n='+n)],[...x.map((q,k)=>[q+' × h',...y.map((_,n)=>n-k>=0&&n-k<h.length?f2(q*h[n-k]):'')]),['<b>sum = y</b>',...y.map(v=>'<b>'+f2(v)+'</b>')]]);
+$('l3p').innerHTML=S(y,{c:'var(--g)',h:150,l:'y'});$('l3n').textContent='Length rule: '+x.length+' + '+h.length+' − 1 = '+y.length+' outputs'};
+['l3x','l3h'].forEach(d=>$(d).oninput=u);u()}});
+L.push({h:`<h2>✅ Check A: Quick rules to test any answer</h2>
+<p>Five fast tests. A ✘ proves your answer is wrong. All ✔ means it is very likely right.</p>
+<div class='box wide'><p>x = <input type='text' id='ca_x' value='1, 2, 3'> h = <input type='text' id='ca_h' value='1, 1'></p><p>Your answer y = <input type='text' id='ca_y' value='1, 3, 5, 3'></p><div id='ca_r'></div></div>
+<div class='hand'><h3>✏️ The rules</h3><pre>1) Length rule:  len(y) = len(x) + len(h) − 1
+2) Sum rule:     Σy = Σx · Σh
+3) First sample: y[0] = x[0]·h[0]
+4) Last sample:  y[last] = x[last]·h[last]
+5) Full recompute: do the convolution again a different way
+
+Difference equation: put your y back into the equation
+   y[n] = 0.5·y[n−1] + x[n]  → does h[n] = 0.5·h[n−1] for n ≥ 1?
+Stability: FIR is always stable. IIR: is |a| &lt; 1? Does h[n] fade?</pre></div>`,
+i(){const u=()=>{const x=PL($('ca_x').value),h=PL($('ca_h').value),y=PL($('ca_y').value);if(!x.length||!h.length)return;const c=conv(x,h),lx=x.length-1,lh=h.length-1,ly=y.length-1;
+const R=[['Length: '+x.length+' + '+h.length+' − 1 = '+c.length,y.length==c.length],['Sum rule: Σx·Σh = '+f2(sm(x)*sm(h))+' (yours: '+f2(sm(y))+')',eq(sm(y),sm(x)*sm(h))],['First sample: x[0]·h[0] = '+f2(x[0]*h[0])+' (yours: '+y[0]+')',eq(y[0],x[0]*h[0])],['Last sample: x[last]·h[last] = '+f2(x[lx]*h[lh])+' (yours: '+y[ly]+')',eq(y[ly],x[lx]*h[lh])],['Full recompute: y equals x ∗ h',y.length==c.length&&y.every((v,i)=>eq(v,c[i]))]];
+$('ca_r').innerHTML=R.map(r=>'<p>'+OK(r[1])+' '+r[0]+'</p>').join('')+"<p class='eq'>"+(R.every(r=>r[1])?'All rules pass. Your answer is right.':R.slice(0,4).every(r=>r[1])?'Quick rules pass, but the full recompute fails. Some middle number is wrong.':'A rule fails. Your answer is wrong. Recheck it.')+'</p>'};
+['ca_x','ca_h','ca_y'].forEach(d=>$(d).oninput=u);u()}});
+L.push({h:`<h2>✅ Check B: Check my answer (procedure problems)</h2>
+<p>Pick a problem. Solve it on paper with the 5 steps. Type your answer and press Check.</p>
+<div class='box wide'><p><select id='cbs' aria-label='problem'></select></p><p id='cbq' class='eq'></p><p>My answer = <input type='text' id='cbi' placeholder='numbers with commas' aria-label='my answer'> <span class='bar'><button id='cbb'>Check</button></span></p><p id='cbr' class='eq'></p>
+<details><summary>Show the answer</summary><p id='cba' class='eq'></p></details></div>`,
+i(){const P=[['x = [3, 6, 9, 12, 15],  y[n] = (x[n] + x[n−1] + x[n−2]) / 3. Find y.',[1,3,6,9,12],'x at a negative position is 0. Divide each sum by 3.'],['y[n] = x[n] + x[n−1],  x = [2, 4, 6]. Find y.',[2,6,10],'Add today and yesterday. Yesterday of the first day is 0.'],['Convolve x = [1, 2, 3] with h = [1, 1]. Find y.',[1,3,5,3],'Length is 3 + 2 − 1 = 4. Add the shifted echoes.'],['y[n] = 0.5·y[n−1] + x[n]. Find h[0] to h[4].',[1,.5,.25,.125,.0625],'Feed in the tap. h[0] = 1, then multiply by 0.5 each step.'],['h[n] = 0.8ⁿ u[n]. What is Σ|h[n]|?',[5],'Use 1 / (1 − |a|).'],['Cascade h₁ = [1, 1] and h₂ = [1, −1]. Find h_eq.',[1,0,-1],'Cascade means convolve h₁ ∗ h₂.']];
+$('cbs').innerHTML=P.map((p,i)=>'<option value='+i+'>Problem '+(i+1)+'</option>').join('');
+const show=()=>{const p=P[+$('cbs').value];$('cbq').textContent=p[0];$('cbr').textContent='';$('cbi').value='';$('cba').textContent='Answer: ['+p[1].join(', ')+']'};
+const chk=()=>{const p=P[+$('cbs').value],v=PL($('cbi').value),a=p[1];$('cbr').textContent=v.length!=a.length?'✘ You gave '+v.length+' number(s). The answer has '+a.length+'. Hint: '+p[2]:(()=>{const i=v.findIndex((q,j)=>Math.abs(q-a[j])>.01);return i<0?'✔ Correct! Try the next problem.':'✘ Position '+i+' is not right (you wrote '+v[i]+'). Hint: '+p[2]})()};
+$('cbs').onchange=show;$('cbb').onclick=chk;$('cbi').onkeydown=e=>{if(e.key=='Enter')chk()};show()}});
+L.push({h:`<h2>✅ Check C: Cross-check my lab answer</h2>
+<p>Solve the same system two different ways. If both ways give the same numbers, your lab result is right.</p>
+<div class='box wide'><p>b = <input type='text' id='cc_b' value='1'> a = <input type='text' id='cc_a' value='-0.5'></p><p>x = <input type='text' id='cc_x' value='1, 2, 3, 4'></p><div style='overflow-x:auto'><table class='tb' id='cc_t'></table></div><p id='cc_r' class='eq'></p></div>
+<div class='hand'><h3>✏️ The two ways</h3><pre>Way 1 (Lab 1): run the difference equation step by step.
+Way 2 (Lab 3): find h[n] with one tap (Lab 2), then convolve x ∗ h.
+
+Both ways describe the same LTI system, so they must match.</pre></div>`,
+i(){const u=()=>{const b=PL($('cc_b').value),a=PL($('cc_a').value),x=PL($('cc_x').value);if(!x.length)return;const N=x.length+6,y1=sim(b,a,x,N),y2=conv(x,sim(b,a,[1],N)).slice(0,N);
+$('cc_t').innerHTML=TBL(['n','Way 1: equation','Way 2: x ∗ h','Match?'],y1.map((v,n)=>[n,f2(v),f2(y2[n]),OK(eq(v,y2[n]))]));
+$('cc_r').textContent=y1.every((v,n)=>eq(v,y2[n]))?'✔ Both ways match. Your lab answer is consistent.':'✘ The ways differ. Recheck b, a and x.'};
+['cc_b','cc_a','cc_x'].forEach(d=>$(d).oninput=u);u()}});
+// ---------- Coefficients lesson (16)
+L.push({h:`<h2>Coefficients: feedback or no feedback?</h2>
+<p>Use the same 3 steps every time. It never changes.</p>
+<div class='hand'><h3>✏️ The 3-step test</h3><pre>STEP 1  Write the equation with y[n] alone on the left.
+STEP 2  Look at the right side. Is there an OLD OUTPUT,
+        like y[n−1] or y[n−2]?
+STEP 3  Decide:
+   NO old output  → no feedback → all a_k = 0     → NONRECURSIVE → FIR
+   YES old output → feedback    → some a_k ≠ 0  → RECURSIVE    → IIR (usually)</pre></div>
+<h3>What are b and a?</h3>
+<p><b>b<sub>k</sub></b> is the number next to each <b>input</b> x[n−k]. <b>a<sub>k</sub></b> is the number next to each <b>old output</b> y[n−k], but with the <b>sign flipped</b>. The general form has a minus sign in front: y[n] = −Σ a<sub>k</sub>·y[n−k] + Σ b<sub>k</sub>·x[n−k].</p>
+<p><b>Feedback</b> means the machine uses its own old answers, like an echo in a bathroom. <b>No feedback</b> means it uses only the inputs.</p>
+<h3>Example 1: with feedback</h3><div id='cf1'></div>
+<h3>Example 2: no feedback</h3><div id='cf2'></div>
+<h3>Try 6 equations</h3><p>Blue = inputs. Pink = old outputs.</p>
+<div class='box'><select id='cf_s' aria-label='equation'></select><p id='cf_e' class='eq'></p><div id='cf_t'></div></div>
+${SRC([['r','a₁ = −0.5','the equation has +0.5·y[n−1] on the right. The general form is −a₁·y[n−1], so a₁ = −0.5. The sign flips.'],['d','all a = 0','there is no y[n−k] term, so no a numbers exist. That means no feedback.'],['g','b₀ = 1, b₁ = 2','just the numbers written next to x[n] and x[n−1].']])}
+<div class='hand'><h3>✏️ Words that mean the same</h3><pre>no feedback  = all a_k = 0     = nonrecursive = (FIR)
+feedback     = some a_k ≠ 0  = recursive    = (IIR)
+
+Careful: the word usually is there because the exact FIR or IIR
+test is h[n]. Does the echo h[n] stop (FIR) or go on forever (IIR)?</pre></div>`,
+i(){stepper('cf1',[['y[n] = 0.5·y[n−1] + x[n]','The equation.'],['y[n] = <i>0.5·y[n−1]</i> + x[n]','Step 2: look for old outputs. We found y[n−1]. So there IS feedback.'],['y[n] − 0.5·y[n−1] = x[n]','Move the y term to the left, like the general form: y terms on the left.'],['y[n] + <i>(−0.5)</i>·y[n−1] = <i>1</i>·x[n]','Compare: a₁ = −0.5 and b₀ = 1. The sign flipped when the term crossed the = sign.'],['a₁ ≠ 0  →  <i>recursive</i>','At least one a is not zero.'],['h[n] = 0.5ⁿ never stops  →  <i>IIR</i>','Feedback keeps the echo going.']]);
+stepper('cf2',[['y[n] = x[n] + 2·x[n−1]','The equation.'],['Look on the right for y[n−1], y[n−2], …','Step 2: any old outputs?'],['<i>No y terms at all</i>','None found. So all a_k = 0.'],['b₀ = <i>1</i>,   b₁ = <i>2</i>','These are the numbers next to x[n] and x[n−1].'],['no feedback  →  <i>nonrecursive</i>','Only inputs are used.'],['h = [1, 2] stops  →  <i>FIR</i>','Put in one tap: you get 1 and 2, then nothing.']]);
+const E=[[['1',1,'x',0],['2',2,'x',1]],[['1/3',1/3,'x',0],['1/3',1/3,'x',1],['1/3',1/3,'x',2]],[['0.5',.5,'y',1],['1',1,'x',0]],[['1',1,'y',1],['1',1,'x',0]],[['0.8',.8,'y',1],['2',2,'x',0],['1',1,'x',1]],[['0.5',.5,'y',1],['(−0.2)',-.2,'y',2],['1',1,'x',0]]],sel=$('cf_s');
+sel.innerHTML=E.map((e,i)=>'<option value='+i+'>Equation '+(i+1)+'</option>').join('');
+const u=()=>{const T=E[+sel.value],ys=T.filter(t=>t[2]=='y'),xs=T.filter(t=>t[2]=='x');
+$('cf_e').innerHTML='y[n] = '+T.map(t=>`<span style='color:var(${t[2]=='x'?'--b':'--p'})'>${t[0]}·${t[2]}[n${t[3]?'−'+t[3]:''}]</span>`).join(' + ');
+$('cf_t').innerHTML=`<p><b>Step 2.</b> Old outputs found: ${ys.length?ys.map(t=>'y[n−'+t[3]+']').join(', '):'none'}</p><p><b>b numbers</b> (inputs): ${xs.map(t=>'b'+t[3]+' = '+t[0]).join(', ')}</p><p><b>a numbers</b> (old outputs, sign flipped): ${ys.length?ys.map(t=>'a'+t[3]+' = '+f2(-t[1])).join(', '):'all a = 0'}</p><p class='eq'>${ys.length?`<span class='tag bad'>Feedback: YES → recursive → usually IIR</span> (order N = ${Math.max(...ys.map(t=>t[3]))})`:`<span class='tag'>Feedback: NO → nonrecursive → FIR</span>`}</p>`};
+sel.onchange=u;u()}});
+// ---------- Tabs
+const nav=$('nav');['★ Easy','➜ Arrows','0 Start','1 Recipe','2 Impulse','3 Convolution','4 Combine','5 BIBO','6 Check','✔ Answers'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(i);nav.append(b)});
+function go(i){[...nav.children].forEach((b,j)=>b.classList.toggle('on',i==j));$('b').innerHTML=L[i].h;L[i].i();location.hash='l'+(i+1)}
+const MODES={proc:{n:'📘 Procedure',t:[0,1,2,16,3,4,5,6,7,8,9]},labs:{n:'🧪 Labs',t:[10,11,12]},chk:{n:'✅ Check',t:[13,14,15]}};
+const TN=['★ Easy','➜ Arrows','0 Start','1 Recipe','2 Impulse','3 Convolution','4 Combine','5 BIBO','6 Check','✔ Answers','Lab 1: Equation','Lab 2: Impulse and stability','Lab 3: Convolution','Check A: Quick rules','Check B: My answer','Check C: Cross-check','Coefficients'];
+let md='proc',cur=0;const mb=$('modes');
+function drawNav(){nav.innerHTML='';MODES[md].t.forEach(i=>{const b=document.createElement('button');b.textContent=TN[i];b.className=i==cur?'on':'';b.onclick=()=>go(i);nav.append(b)});[...mb.children].forEach(b=>b.classList.toggle('on',b.dataset.m==md))}
+function go(i){cur=i;md=Object.keys(MODES).find(k=>MODES[k].t.includes(i));drawNav();$('b').innerHTML=L[i].h;L[i].i();location.hash='l'+(i+1)}
+Object.keys(MODES).forEach(k=>{const b=document.createElement('button');b.textContent=MODES[k].n;b.dataset.m=k;b.onclick=()=>go(MODES[k].t[0]);mb.append(b)});
+go(Math.max(0,Math.min(16,(parseInt((location.hash.match(/^#l(\d+)$/)||[])[1])||1)-1)));
+</script></body></html>
